@@ -4,7 +4,7 @@
         "type": "tab",
         "label": "Parkering Linköping (Dukaten)",
         "disabled": false,
-        "info": "Hämtar antal lediga platser i Linköpings parkeringshus från Dukatens API och skickar en grön puls (fler lediga) eller röd puls (färre lediga) via OLA.\nSvaret cachas i upp till 120 sekunder, därför frågar flödet var 120:e sekund.\nOm svaret saknar platsantal (vehicleSpaces) skickas ingen puls. Så var det när jag skrev detta, i november 2026.\nAv Johan Nilsson, gobo.ws",
+        "info": "Hämtar antal lediga platser i Linköpings parkeringar från Dukatens API och skickar en grön puls (fler lediga) eller röd puls (färre lediga) via OLA.\nSvaret cachas i upp till 120 sekunder, därför frågar flödet var 120:e sekund.\nBara parkeringar med platsräkning (vehicleSpaces) ingår: 9 av 562 i november 2026. Om ingen i svaret har det skickas ingen puls.\nAv Johan Nilsson, gobo.ws",
         "env": []
     },
     {
