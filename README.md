@@ -8,20 +8,20 @@ Här ligger flödena jag har byggt längs vägen. Jag har försökt göra dem s�
 
 ## Innehåll
 
-**examples/** innehåller små, fristående exempel. De hämtar data, rensar den och skriver ut resultatet i felsökningsfönstret. Koppla en egen utnod (till exempel OLA) där det står "Koppla in DMX-logik här".
+**flows/** innehåller delarna som används i installationen. Varje fil är ett eget flöde som hämtar data och går att använda för sig. Koppla en egen utnod (till exempel OLA) där det står "Koppla in DMX-logik här" eller "KOPPLA HÄR".
 
 | Fil | Datakälla | Det behövs |
 | --- | --- | --- |
 | `trafikverket-tagankomst.json` | Trafikverkets tåg, via Server-Sent Events | API-nyckel och paketet `@parasaurolophus/node-red-eventsource` |
 | `rorelsemonster.json` | Rörelsemönster, Linköpings kommun | inget |
-| `malarbron-broexempel.json` | Broöppningar på Mälarbron, Södertälje kommun | inget |
-| `smhi-temp.json` | Lufttemperatur från SMHI | inget |
+| `parkering-linkoping-dukaten.json` | Parkering via Dukaten. Skickar grön puls när fler platser blir lediga, röd när färre, till OLA. | inget |
 
-**flows/** innehåller flödena för parkering, som även skickar DMX till OLA.
+**examples/** innehåller andra datakällor jag har provat men som inte används i installationen.
 
 | Fil | Datakälla |
 | --- | --- |
-| `parkering-linkoping-dukaten.json` | Parkering via Dukaten. Grön puls när fler platser blir lediga, röd när färre. |
+| `malarbron-broexempel.json` | Broöppningar på Mälarbron, Södertälje kommun |
+| `smhi-temp.json` | Lufttemperatur från SMHI |
 | `parkering-linkoping-old.json` | Det gamla parkerings-API:et. Fungerar inte längre, ligger kvar som exempel. |
 
 ## Komma igång
