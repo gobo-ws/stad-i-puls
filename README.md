@@ -8,11 +8,11 @@ Här ligger flödena jag har byggt längs vägen. Jag har försökt göra dem s�
 
 ## Innehåll
 
-**flows/** innehåller det som används i installationen. `stad-i-puls-komplett.json` är hela verket, ihopsatt från de andra filerna. De övriga är delarna var för sig och går att använda för sig. Koppla en egen utnod (till exempel OLA) där det står "Koppla in DMX-logik här" eller "KOPPLA HÄR".
+**flows/** innehåller det som används i installationen. `stad-i-puls.json` är hela verket, ihopsatt från de andra filerna. De övriga är delarna var för sig och går att använda för sig. Koppla en egen utnod (till exempel OLA) där det står "Koppla in DMX-logik här" eller "KOPPLA HÄR".
 
 | Fil | Datakälla | Det behövs |
 | --- | --- | --- |
-| `stad-i-puls-komplett.json` | Alla tre ihop: besökare, parkering och tåg styr tio Nyx via OLA | allt nedan, plus OLA |
+| `stad-i-puls.json` | Alla tre ihop: besökare, parkering och tåg styr tio Nyx via OLA | allt nedan, plus OLA |
 | `trafikverket-tagankomst.json` | Trafikverkets tåg, via Server-Sent Events | API-nyckel och paketet `@parasaurolophus/node-red-eventsource` |
 | `rorelsemonster.json` | Rörelsemönster, Linköpings kommun | inget |
 | `parkering-linkoping-dukaten.json` | Parkering via Dukaten. Skickar grön puls när fler platser blir lediga, röd när färre, till OLA. | inget |
@@ -40,7 +40,7 @@ Nyckeln och stationen anges som miljövariabler i flikens egenskaper (Redigera f
 - `trafikverket_authkey`: din API-nyckel
 - `trafikverket_station`: platssignatur, till exempel `Lp` för Linköping C
 
-### Det kompletta flödet
+### Flödet Stad i puls
 
 En lila våg är bas, och hastigheten följer antalet besökare i Trädgårdsföreningen. Ovanpå vandrar en grön pixel när fler parkeringsplatser blir lediga och en röd när färre blir det. När ett tåg ankommer blinkar alla armaturer rött i 30 sekunder. Allt skickas som en enda bild till OLA, så att delarna inte skriver över varandra.
 
