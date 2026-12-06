@@ -4,7 +4,7 @@
         "type": "tab",
         "label": "Parkering Linköping (gamla API:et)",
         "disabled": false,
-        "info": "Hämtar antal lediga platser från Linköpings kommuns gamla parkerings-API och skickar en grön eller röd puls via OLA.\nDet fungerar inte längre sedan API:et flyttades till Dukaten. Flödet ligger kvar som exempel.\nAv Johan Nilsson, gobo.ws",
+        "info": "Hämtar antal lediga platser från Linköpings kommuns gamla parkerings-API och skickar en grön eller röd puls via OLA.\nDet fungerar inte längre sedan API:et flyttades till Dukaten. Flödet ligger kvar som exempel.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)",
         "env": []
     },
     {

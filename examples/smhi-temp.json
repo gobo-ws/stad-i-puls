@@ -4,7 +4,7 @@
         "type": "tab",
         "label": "SMHI Lufttemperatur Norrköping",
         "disabled": false,
-        "info": "Hämtar senaste lufttemperaturen från SMHI:s öppna data (parameter 45, station 86340).\nVärdet skrivs ut med decimalkomma.\nAv Johan Nilsson, gobo.ws"
+        "info": "Hämtar senaste lufttemperaturen från SMHI:s öppna data (parameter 45, station 86340).\nVärdet skrivs ut med decimalkomma.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)"
     },
     {
         "id": "inject_1min",
