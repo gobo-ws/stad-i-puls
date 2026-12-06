@@ -4,7 +4,7 @@
         "type": "tab",
         "label": "Broöppning Mälarbron",
         "disabled": false,
-        "info": "Hämtar status för broöppning på Mälarbron från Södertälje kommuns API.\nstate 1 betyder att en broöppning pågår, 0 att bron är stängd.\nAv Johan Nilsson, gobo.ws"
+        "info": "Hämtar status för broöppning på Mälarbron från Södertälje kommuns API.\nstate 1 betyder att en broöppning pågår, 0 att bron är stängd.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)"
     },
     {
         "id": "c7feb81fd34c18cd",
