@@ -160,8 +160,8 @@
         "id": "9d3f1b7a5c2e4408",
         "type": "comment",
         "z": "e6280b723003cbfc",
-        "name": "Koppla in DMX-logik här (ljuscue när bron öppnas)",
-        "info": "Ett meddelande kommer hit varje gång statusen är 1, alltså när en broöppning pågår.\nKoppla en egen nod härifrån för att starta en ljuscue, till exempel DMX via OLA.",
+        "name": "Koppla in din ljuslogik här",
+        "info": "Byt debug-noderna mot din egen nod, till exempel en ljuscue när bron öppnas. state 1 betyder att en broöppning pågår, 0 att bron är stängd.",
         "x": 1080,
         "y": 120,
         "wires": []
