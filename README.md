@@ -1,6 +1,7 @@
 # Stad i puls
 
-Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera NYX styrs från [Node-RED](https://nodered.org) av öppen data. Hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen kommer in.
+Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera NYX styrs från [Node-RED](https://nodered.org) av öppen data.  
+Hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen kommer in.
 
 Projektet har fått stöd från [Bertil och Britt Svenssons Stiftelse för Belysningsteknik](https://www.belysningsstiftelsen.se/).
 
@@ -8,7 +9,7 @@ Här ligger flödena som byggts under projektet. Ta gärna ett och byt ut effekt
 
 ## Vad som finns här
 
-I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela verket. De andra filerna är delarna var för sig och funkar även fristående. De är byggda på samma sätt: data hämtas, bearbetas och skickas ut från en nod som heter "Ut". Där kopplar du in din egen ljuslogik. Meddelandena har samma format som ljusmotorn i hela verket tar emot.
+I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela verket. De andra filerna är delarna var för sig och fungerar även fristående. De är byggda på samma sätt, att data hämtas, bearbetas och skickas ut från en nod som heter "Ut". Där kopplar du in din egen ljuslogik. Meddelandena har samma format som ljusmotorn i hela verket tar emot.
 
 | Fil | Datakälla | Ut | Behöver |
 | --- | --- | --- | --- |
@@ -25,7 +26,7 @@ I `examples/` ligger andra datakällor som testats men inte används i verket.
 | --- | --- |
 | `malarbron-broexempel.json` | Broöppningar på Mälarbron, Södertälje kommun |
 | `smhi-temp.json` | Lufttemperatur från SMHI |
-| `parkering-linkoping-old.json` | Det gamla parkerings-API:et. Funkar inte längre men får ligga kvar. |
+| `parkering-linkoping-old.json` | Det gamla parkerings-API:et. Fungerar inte längre men får ligga kvar |
 
 ## Kom igång
 
