@@ -1,15 +1,26 @@
 [
     {
-        "id": "772af3f7badecdba",
+        "id": "5f2488d6542397d5",
         "type": "tab",
-        "label": "Trädgårdsföreningen - besökare (AP112/343)",
+        "label": "Besökare Trädgårdsföreningen (Rörelsemönster)",
         "disabled": false,
-        "info": "Hämtar antal förbipasserande vid Trädgårdsföreningen (mätpunkt 343, AP112) från Linköpings kommuns Rörelsemönster-API och låter det styra tempot på en ljuspuls.\nMätpunkten uppdateras var 30:e till 60:e minut med cirka 15 minuters fördröjning, därför frågar flödet var 15:e minut. Data äldre än 120 minuter räknas som saknad, och pulsen går då mot en lugn grundhastighet i stället för att stanna.\nBara mätpunkt 343 används. De övriga fyra gav inte pålitlig data.\nPulsen skickas som DMX-intensitet 0-255 och körs bara mellan START_HOUR och END_HOUR i pulsgeneratorn. Koppla utgången till din egen utnod, till exempel OLA.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)"
+        "info": "Hämtar antal förbipasserande vid Trädgårdsföreningen (mätpunkt 343, AP112) från Linköpings kommuns Rörelsemönster-API var 15:e minut. Mätpunkten uppdateras var 30:e till 60:e minut med cirka 15 minuters fördröjning.\nMedelvärdet av de tre senaste mätningarna räknas om till en pulshastighet: 0 till 45 förbipasserande blir 0,1 till 1,0 Hz. Data äldre än 120 minuter räknas som saknad och hastigheten går då mot 0,2 Hz.\nUt: topic besokare, payload { pulseHz, passersBy, smoothedPassersBy, trend, fresh }. I stad-i-puls.json läser ljusmotorn i stället flow-variabeln currentPulseHz.\nRörelsemönster finns bara i Linköping.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)",
+        "env": []
     },
     {
-        "id": "d3e6b30fac5138b2",
+        "id": "e30aa895ef3e374c",
+        "type": "comment",
+        "z": "5f2488d6542397d5",
+        "name": "Besökare: pulshastighet",
+        "info": "Hämtar besökare vid Trädgårdsföreningen var 15:e minut och räknar om antalet till en pulshastighet. Resultatet skickas ut från noden \"Ut: besökare\" och sparas även i flow-variabeln currentPulseHz.",
+        "x": 190,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "e4dc6d03acf67761",
         "type": "inject",
-        "z": "772af3f7badecdba",
+        "z": "5f2488d6542397d5",
         "name": "Skicka förfrågan var 15:e minut",
         "props": [
             {
@@ -23,18 +34,18 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 170,
+        "x": 180,
         "y": 60,
         "wires": [
             [
-                "eb7a73ebead03ec5"
+                "a0927b339e54f9fe"
             ]
         ]
     },
     {
-        "id": "eb7a73ebead03ec5",
+        "id": "a0927b339e54f9fe",
         "type": "function",
-        "z": "772af3f7badecdba",
+        "z": "5f2488d6542397d5",
         "name": "Bygg URL (343)",
         "func": "const locationId = 343;\nconst now = new Date();\nconst to = new Date(now);\nconst from = new Date(now.getTime() - 4 * 60 * 60 * 1000);\n\nfunction fmt(d) {\n    return d.toISOString().slice(0, 19);\n}\n\nconst fromStr = encodeURIComponent(fmt(from));\nconst toStr = encodeURIComponent(fmt(to));\n\nmsg.url = `https://rorelsemonster.linkoping.se/api/v1/LocationData?Location_Id=${locationId}&From_DateTime=${fromStr}&To_DateTime=${toStr}`;\nreturn msg;",
         "outputs": 1,
@@ -43,18 +54,18 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 400,
+        "x": 430,
         "y": 60,
         "wires": [
             [
-                "9f63c78533403245"
+                "dc386d74a3a65cdb"
             ]
         ]
     },
     {
-        "id": "9f63c78533403245",
+        "id": "dc386d74a3a65cdb",
         "type": "http request",
-        "z": "772af3f7badecdba",
+        "z": "5f2488d6542397d5",
         "name": "Hämta besökare (Rörelsemönster API)",
         "method": "GET",
         "ret": "obj",
@@ -67,21 +78,21 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 650,
+        "x": 690,
         "y": 60,
         "wires": [
             [
-                "d81f48131c6fb3da",
-                "a69a375dd988ca29"
+                "3f7510afb18bf25f",
+                "143d22f1d0e9f735"
             ]
         ]
     },
     {
-        "id": "a69a375dd988ca29",
+        "id": "143d22f1d0e9f735",
         "type": "debug",
-        "z": "772af3f7badecdba",
+        "z": "5f2488d6542397d5",
         "name": "Rådata (kontroll)",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
@@ -89,46 +100,47 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 930,
-        "y": 60,
+        "x": 960,
+        "y": 100,
         "wires": []
     },
     {
-        "id": "d81f48131c6fb3da",
+        "id": "3f7510afb18bf25f",
         "type": "function",
-        "z": "772af3f7badecdba",
+        "z": "5f2488d6542397d5",
         "name": "Extrahera senaste mätning",
         "func": "const data = msg.payload;\nlet result;\n\nif (data && data.length > 0) {\n    const latest = data[0];\n    result = {\n        registeredTime: latest.registeredTime,\n        passersBy: latest.passersBy,\n        dwellTime: latest.dwellTime\n    };\n} else {\n    result = {\n        registeredTime: null,\n        passersBy: null,\n        dwellTime: null\n    };\n}\n\nmsg.payload = result;\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
-        "x": 160,
-        "y": 100,
+        "x": 990,
+        "y": 60,
         "wires": [
             [
-                "efa0b29e4f0f46b0"
+                "19433604d5533bc2"
             ]
         ]
     },
     {
-        "id": "efa0b29e4f0f46b0",
+        "id": "19433604d5533bc2",
         "type": "function",
-        "z": "772af3f7badecdba",
+        "z": "5f2488d6542397d5",
         "name": "Trend + glidande medelvärde + pulshastighet",
-        "func": "// Trend, glidande medelvärde och pulshastighet för Trädgårdsföreningen (AP 343)\n\n// Skala: 45 förbipasserande räknas som \"många\". Anpassad för kvällstimmarna (16-22).\nconst MIN_FLOW = 0;\nconst MAX_FLOW = 45;\nconst MIN_PULSE_HZ = 0.1;\nconst MAX_PULSE_HZ = 1.0;\n\n// Glidande medelvärde över de senaste mätningarna, för att undvika hopp i pulsen\nconst WINDOW = 3;\n\n// Saknad eller gammal data: gå mot en lugn hastighet i stället för att stanna\nconst IDLE_HZ = 0.2;\nconst EASE = 0.2;           // andel av avståndet till IDLE_HZ som tas per hämtning\nconst STALE_MINUTES = 120;  // mätningar äldre än så räknas som saknade\n\nconst current = msg.payload;\n\n// registeredTime saknar tidszon och är UTC\nconst registered = current.registeredTime ? new Date(current.registeredTime + 'Z').getTime() : NaN;\nconst latencyMinutes = isNaN(registered) ? null : Math.round((Date.now() - registered) / 60000);\nconst hasData = current.passersBy != null && latencyMinutes !== null && latencyMinutes <= STALE_MINUTES;\n\nif (!hasData) {\n    const lastHz = flow.get('currentPulseHz') || IDLE_HZ;\n    const pulseHz = lastHz + (IDLE_HZ - lastHz) * EASE;\n    flow.set('currentPulseHz', pulseHz);\n    flow.set('passersByHistory', []);   // blanda inte gamla mätningar med nya\n\n    node.warn(\"Ingen färsk data från mätpunkt 343, pulsen går mot grundhastigheten\");\n    node.status({fill: \"yellow\", shape: \"ring\", text: \"Saknar färsk data\"});\n\n    msg.payload = {\n        registeredTime: current.registeredTime || null,\n        passersBy: null,\n        dwellTime: null,\n        smoothedPassersBy: Math.round((flow.get('lastSmoothed') || 0) * 10) / 10,\n        trend: 0,\n        trendLabel: \"ingen ny data\",\n        suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n        latencyMinutes: latencyMinutes\n    };\n    return msg;\n}\n\n// Trend jämfört med föregående mätning\nconst previous = flow.get('tradgardsforeningen_previous') || null;\nlet trend = 0;\nlet trendLabel = \"okänd (första mätningen)\";\n\nif (previous) {\n    trend = current.passersBy - previous.passersBy;\n    if (trend > 0) trendLabel = \"ökar\";\n    else if (trend < 0) trendLabel = \"minskar\";\n    else trendLabel = \"oförändrat\";\n}\n\n// Glidande medelvärde\nconst history = flow.get('passersByHistory') || [];\nhistory.push(current.passersBy);\nif (history.length > WINDOW) history.shift();\nflow.set('passersByHistory', history);\nconst smoothedPassersBy = history.reduce((a, b) => a + b, 0) / history.length;\nflow.set('lastSmoothed', smoothedPassersBy);\n\n// Översätt det utjämnade värdet till pulshastighet\nconst clamped = Math.max(MIN_FLOW, Math.min(MAX_FLOW, smoothedPassersBy));\nconst pulseHz = MIN_PULSE_HZ + (clamped - MIN_FLOW) / (MAX_FLOW - MIN_FLOW) * (MAX_PULSE_HZ - MIN_PULSE_HZ);\n\nflow.set('tradgardsforeningen_previous', current);\nflow.set('currentPulseHz', pulseHz);\n\n// Decimaltecken som komma i statusraden\nconst sv = n => String(n).replace('.', ',');\nnode.status({fill: \"green\", shape: \"dot\", text: sv(Math.round(smoothedPassersBy * 10) / 10) + \" passerande, \" + sv(Math.round(pulseHz * 100) / 100) + \" Hz\"});\n\nmsg.payload = {\n    ...current,\n    smoothedPassersBy: Math.round(smoothedPassersBy * 10) / 10,\n    trend: trend,\n    trendLabel: trendLabel,\n    suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n    latencyMinutes: latencyMinutes\n};\n\nreturn msg;",
+        "func": "// Trend, moving average and pulse rate for Trädgårdsföreningen (location 343)\n\n// Scale: 45 passers-by counts as \"many\". Tuned for the evening hours (16-22).\nconst MIN_FLOW = 0;\nconst MAX_FLOW = 45;\nconst MIN_PULSE_HZ = 0.1;\nconst MAX_PULSE_HZ = 1.0;\n\n// Moving average over the latest readings, to avoid jumps in the pulse\nconst WINDOW = 3;\n\n// Missing or stale data: ease towards a calm rate instead of stopping\nconst IDLE_HZ = 0.2;\nconst EASE = 0.2;           // fraction of the distance to IDLE_HZ covered per fetch\nconst STALE_MINUTES = 120;  // readings older than this count as missing\n\nconst current = msg.payload;\n\n// registeredTime has no time zone and is UTC\nconst registered = current.registeredTime ? new Date(current.registeredTime + 'Z').getTime() : NaN;\nconst latencyMinutes = isNaN(registered) ? null : Math.round((Date.now() - registered) / 60000);\nconst hasData = current.passersBy != null && latencyMinutes !== null && latencyMinutes <= STALE_MINUTES;\n\nif (!hasData) {\n    const lastHz = flow.get('currentPulseHz') || IDLE_HZ;\n    const pulseHz = lastHz + (IDLE_HZ - lastHz) * EASE;\n    flow.set('currentPulseHz', pulseHz);\n    flow.set('passersByHistory', []);   // do not mix old readings with new ones\n\n    node.warn(\"Ingen färsk data från mätpunkt 343, pulsen går mot grundhastigheten\");\n    node.status({fill: \"yellow\", shape: \"ring\", text: \"Saknar färsk data\"});\n\n    msg.payload = {\n        registeredTime: current.registeredTime || null,\n        passersBy: null,\n        dwellTime: null,\n        smoothedPassersBy: Math.round((flow.get('lastSmoothed') || 0) * 10) / 10,\n        trend: 0,\n        trendLabel: \"ingen ny data\",\n        suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n        latencyMinutes: latencyMinutes\n    };\n    return msg;\n}\n\n// Trend compared with the previous reading\nconst previous = flow.get('tradgardsforeningen_previous') || null;\nlet trend = 0;\nlet trendLabel = \"okänd (första mätningen)\";\n\nif (previous) {\n    trend = current.passersBy - previous.passersBy;\n    if (trend > 0) trendLabel = \"ökar\";\n    else if (trend < 0) trendLabel = \"minskar\";\n    else trendLabel = \"oförändrat\";\n}\n\n// Moving average\nconst history = flow.get('passersByHistory') || [];\nhistory.push(current.passersBy);\nif (history.length > WINDOW) history.shift();\nflow.set('passersByHistory', history);\nconst smoothedPassersBy = history.reduce((a, b) => a + b, 0) / history.length;\nflow.set('lastSmoothed', smoothedPassersBy);\n\n// Map the smoothed value to a pulse rate\nconst clamped = Math.max(MIN_FLOW, Math.min(MAX_FLOW, smoothedPassersBy));\nconst pulseHz = MIN_PULSE_HZ + (clamped - MIN_FLOW) / (MAX_FLOW - MIN_FLOW) * (MAX_PULSE_HZ - MIN_PULSE_HZ);\n\nflow.set('tradgardsforeningen_previous', current);\nflow.set('currentPulseHz', pulseHz);\n\n// Comma as decimal separator in the status text\nconst sv = n => String(n).replace('.', ',');\nnode.status({fill: \"green\", shape: \"dot\", text: sv(Math.round(smoothedPassersBy * 10) / 10) + \" passerande, \" + sv(Math.round(pulseHz * 100) / 100) + \" Hz\"});\n\nmsg.payload = {\n    ...current,\n    smoothedPassersBy: Math.round(smoothedPassersBy * 10) / 10,\n    trend: trend,\n    trendLabel: trendLabel,\n    suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n    latencyMinutes: latencyMinutes\n};\n\n\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
-        "x": 470,
-        "y": 100,
+        "x": 1320,
+        "y": 60,
         "wires": [
             [
-                "11b5ee8254cefc6e"
+                "49df7027ac0cfcf9",
+                "6340c6ddd19f2540"
             ]
         ]
     },
     {
-        "id": "11b5ee8254cefc6e",
+        "id": "49df7027ac0cfcf9",
         "type": "debug",
-        "z": "772af3f7badecdba",
+        "z": "5f2488d6542397d5",
         "name": "Resultat",
         "active": true,
         "tosidebar": true,
@@ -138,53 +150,55 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 720,
-        "y": 100,
+        "x": 1590,
+        "y": 60,
         "wires": []
     },
     {
-        "id": "a96244c76c98ccdf",
+        "id": "6340c6ddd19f2540",
         "type": "function",
-        "z": "772af3f7badecdba",
-        "name": "Ljuspuls (sinus + mjuk övergång)",
-        "func": "return null;",
+        "z": "5f2488d6542397d5",
+        "name": "Ut: besökare",
+        "func": "// Fixed output format: pulse rate plus the latest reading\nconst p = msg.payload;\nmsg.topic = 'besokare';\nmsg.payload = {\n    pulseHz: p.suggestedPulseHz,\n    passersBy: p.passersBy,\n    smoothedPassersBy: p.smoothedPassersBy,\n    trend: p.trendLabel,\n    fresh: p.passersBy != null\n};\nreturn msg;",
         "outputs": 1,
+        "timeout": 0,
         "noerr": 0,
-        "initialize": "// Ljuspuls: sinusvåg vars hastighet följer flow-värdet currentPulseHz\nconst TICK_MS = 100;       // 10 Hz, skonsamt mot trådlösa fixturer\nconst SMOOTHING = 0.0005;  // hur snabbt hastigheten glider mot målvärdet\nconst START_HOUR = 16;     // verket körs från och med denna timme\nconst END_HOUR = 22;       // och till (men inte med) denna timme\n\ncontext.set('phase', 0);\ncontext.set('actualPulseHz', 0.1);\ncontext.set('wasActive', null);\n\nconst intervalId = setInterval(() => {\n    const hour = new Date().getHours();\n    const isActiveHours = hour >= START_HOUR && hour < END_HOUR;\n    const wasActive = context.get('wasActive');\n\n    if (!isActiveHours) {\n        // Skicka bara en nolla när fönstret stängs, inte kontinuerligt\n        if (wasActive !== false) {\n            context.set('phase', 0);\n            node.send({ payload: 0, topic: 'dmx_intensity', pulseHz: 0, active: false });\n            context.set('wasActive', false);\n        }\n        return;\n    }\n\n    context.set('wasActive', true);\n\n    // Glid mjukt mot målhastigheten\n    const targetPulseHz = flow.get('currentPulseHz') || 0.1;\n    let actualPulseHz = context.get('actualPulseHz');\n    actualPulseHz += (targetPulseHz - actualPulseHz) * SMOOTHING;\n    context.set('actualPulseHz', actualPulseHz);\n\n    // Räkna fram fasen och omvandla sinus till DMX 0-255\n    let ph = context.get('phase') || 0;\n    ph += actualPulseHz * 2 * Math.PI * (TICK_MS / 1000);\n    if (ph > 2 * Math.PI) ph -= 2 * Math.PI;\n    context.set('phase', ph);\n\n    const normalized = (Math.sin(ph) + 1) / 2;\n    const dmxValue = Math.round(normalized * 255);\n\n    node.send({\n        payload: dmxValue,\n        topic: 'dmx_intensity',\n        pulseHz: Math.round(actualPulseHz * 100) / 100,\n        targetPulseHz: Math.round(targetPulseHz * 100) / 100,\n        active: true\n    });\n}, TICK_MS);\n\ncontext.set('intervalId', intervalId);",
-        "finalize": "const intervalId = context.get('intervalId');\nif (intervalId) {\n    clearInterval(intervalId);\n}",
-        "x": 180,
-        "y": 200,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1210,
+        "y": 100,
         "wires": [
             [
-                "140efb5de14287e5"
+                "a61b6863b99dc2ec"
             ]
         ]
     },
     {
-        "id": "140efb5de14287e5",
+        "id": "a61b6863b99dc2ec",
         "type": "debug",
-        "z": "772af3f7badecdba",
-        "name": "Pulsvärde (DMX 0-255)",
+        "z": "5f2488d6542397d5",
+        "name": "Ut: besökare",
         "active": true,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
+        "complete": "true",
+        "targetType": "full",
         "statusVal": "",
         "statusType": "auto",
-        "x": 450,
-        "y": 200,
+        "x": 1380,
+        "y": 100,
         "wires": []
     },
     {
-        "id": "e92f7ee7113e625f",
+        "id": "c6ff302e7ff4c714",
         "type": "comment",
-        "z": "772af3f7badecdba",
-        "name": "KOPPLA HÄR: din utnod (t.ex. OLA)",
-        "info": "Ljuspulsen skickar DMX-intensitet 0-255 i msg.payload (topic dmx_intensity) tio gånger per sekund mellan START_HOUR och END_HOUR. När tiden är slut skickas en enda nolla.\n\nByt debug-noden \"Pulsvärde (DMX 0-255)\" mot din egen utnod, till exempel OLA, och anpassa payloaden efter dina fixturer.\n\nBara mätpunkt 343 (AP112) används. Skalan (45 förbipasserande som max) är anpassad för kvällstimmarna och ställs in överst i funktionsnoden \"Trend + glidande medelvärde + pulshastighet\".",
-        "x": 740,
-        "y": 200,
+        "z": "5f2488d6542397d5",
+        "name": "Koppla in din ljuslogik här",
+        "info": "Byt debug-noden mot din egen nod, till exempel en ljusmotor eller en sACN-utgång. Formatet på msg står i flikens beskrivning.",
+        "x": 1430,
+        "y": 140,
         "wires": []
     }
 ]

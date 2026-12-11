@@ -1,16 +1,26 @@
 [
     {
-        "id": "7c4f703982b089a6",
+        "id": "d1f32c0a30574966",
         "type": "tab",
         "label": "Parkering Linköping (Dukaten)",
         "disabled": false,
-        "info": "Hämtar antal lediga platser i Linköpings parkeringar från Dukatens API och skickar en grön puls (fler lediga) eller röd puls (färre lediga) via OLA.\nSvaret cachas i upp till 120 sekunder, därför frågar flödet var 120:e sekund.\nBara parkeringar med platsräkning (vehicleSpaces) ingår: 9 av 562 i november 2026. Om ingen i svaret har det skickas ingen puls.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)",
+        "info": "Hämtar lediga platser i Linköpings parkeringar från Dukatens API var 120:e sekund. Svaret cachas i upp till 120 sekunder.\nBara parkeringar med platsräkning (vehicleSpaces) ingår: 9 av 562 i november 2026. Saknar svaret platsräkning skickas inget.\nUt: topic parking, payload { diff, available, sites }. diff är positiv när fler platser blivit lediga och negativ när färre. Samma format som ljusmotorn i stad-i-puls.json tar emot.\nDukatens data finns bara för Linköping.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)",
         "env": []
     },
     {
-        "id": "6a56a717fe36c781",
+        "id": "cbd39cffa43aafe2",
+        "type": "comment",
+        "z": "d1f32c0a30574966",
+        "name": "Parkering: förändring i lediga platser",
+        "info": "Hämtar lediga platser från Dukaten var 120:e sekund. När antalet ändras skickas förändringen ut från noden \"Ut: parkering\".",
+        "x": 180,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "7a2b452d7d40c53a",
         "type": "inject",
-        "z": "7c4f703982b089a6",
+        "z": "d1f32c0a30574966",
         "name": "Skicka förfrågan var 120:e sekund",
         "props": [],
         "repeat": "120",
@@ -22,14 +32,14 @@
         "y": 60,
         "wires": [
             [
-                "e65f07c85a83e804"
+                "b6650c9aace8a930"
             ]
         ]
     },
     {
-        "id": "e65f07c85a83e804",
+        "id": "b6650c9aace8a930",
         "type": "http request",
-        "z": "7c4f703982b089a6",
+        "z": "d1f32c0a30574966",
         "name": "Hämta parkeringsdata (Dukaten API)",
         "method": "GET",
         "ret": "obj",
@@ -46,224 +56,55 @@
         "y": 60,
         "wires": [
             [
-                "68542c8d515f1442"
+                "39161cc390274e11"
             ]
         ]
     },
     {
-        "id": "68542c8d515f1442",
+        "id": "39161cc390274e11",
         "type": "function",
-        "z": "7c4f703982b089a6",
+        "z": "d1f32c0a30574966",
         "name": "Beräkna summor och beläggning",
-        "func": "// Svaret är en lista med parkeringar enligt Dukatens dokumentation\nif (msg.statusCode !== 200 || !Array.isArray(msg.payload)) {\n    node.warn(\"Oväntat svar från parkerings-API, status \" + msg.statusCode);\n    node.status({fill: \"red\", shape: \"ring\", text: \"Fel \" + msg.statusCode});\n    return null;\n}\n\nlet totalSpaces = 0;\nlet totalAvailable = 0;\nlet counted = 0;\n\nmsg.payload.forEach(p => {\n    const vs = p.vehicleSpaces;\n    // Bara parkeringar med platsräkning, gatuparkering saknar det\n    if (!vs || !(vs.total > 0) || vs.availabilityLevel === \"NoSupport\") return;\n    totalSpaces += vs.total;\n    totalAvailable += vs.available || 0;\n    counted++;\n});\n\n// Skicka inget vidare i stället för nollor, så att föregående värde inte skrivs över\nif (counted === 0) {\n    node.warn(\"Inga parkeringar med livedata i svaret (vehicleSpaces saknas)\");\n    node.status({fill: \"yellow\", shape: \"ring\", text: \"Saknar livedata\"});\n    return null;\n}\n\nlet occupancyPercent = 100 - ((totalAvailable / totalSpaces) * 100);\noccupancyPercent = Number(occupancyPercent.toFixed(1));\n\nmsg.payload = {\n    totalSpaces: totalSpaces,\n    totalAvailable: totalAvailable,\n    occupancyPercent: occupancyPercent,\n    sites: counted\n};\n\nnode.status({fill: \"green\", shape: \"dot\", text: counted + \" parkeringar, \" + totalAvailable + \" lediga\"});\nreturn msg;",
+        "func": "// Response is an array of PublicParkingResponse (see Dukaten API docs)\nif (msg.statusCode !== 200 || !Array.isArray(msg.payload)) {\n    node.warn(\"Oväntat svar från parkerings-API, status \" + msg.statusCode);\n    node.status({fill: \"red\", shape: \"ring\", text: \"Fel \" + msg.statusCode});\n    return null;\n}\n\nlet totalSpaces = 0;\nlet totalAvailable = 0;\nlet counted = 0;\n\nmsg.payload.forEach(p => {\n    const vs = p.vehicleSpaces;\n    // Only sites with live counting, street parking has no support\n    if (!vs || !(vs.total > 0) || vs.availabilityLevel === \"NoSupport\") return;\n    totalSpaces += vs.total;\n    totalAvailable += vs.available || 0;\n    counted++;\n});\n\n// Return nothing instead of zeros, so prevAvailable is not overwritten\nif (counted === 0) {\n    node.warn(\"Inga parkeringar med livedata i svaret (vehicleSpaces saknas)\");\n    node.status({fill: \"yellow\", shape: \"ring\", text: \"Saknar livedata\"});\n    return null;\n}\n\nlet occupancyPercent = 100 - ((totalAvailable / totalSpaces) * 100);\noccupancyPercent = Number(occupancyPercent.toFixed(1));\n\nmsg.payload = {\n    totalSpaces: totalSpaces,\n    totalAvailable: totalAvailable,\n    occupancyPercent: occupancyPercent,\n    sites: counted\n};\n\nnode.status({fill: \"green\", shape: \"dot\", text: counted + \" parkeringar, \" + totalAvailable + \" lediga\"});\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 180,
-        "y": 120,
+        "x": 830,
+        "y": 60,
         "wires": [
             [
-                "f8b699c762c035c1"
+                "b4c78b99ef1fc576"
             ]
         ]
     },
     {
-        "id": "f8b699c762c035c1",
+        "id": "b4c78b99ef1fc576",
         "type": "function",
-        "z": "7c4f703982b089a6",
+        "z": "d1f32c0a30574966",
         "name": "Beräkna förändring (ökning/minskning)",
-        "func": "// Jämför med föregående värde. Första anropet sparar bara värdet.\nlet current = msg.payload.totalAvailable;\nlet prev = flow.get(\"prevAvailable\");\n\nif (prev === undefined) {\n    flow.set(\"prevAvailable\", current);\n    return null;\n}\n\nlet diff = current - prev;\nflow.set(\"prevAvailable\", current);\nmsg.diff = diff;\nreturn msg;",
+        "func": "let current = msg.payload.totalAvailable;\nlet prev = flow.get(\"prevAvailable\");\n\nif (prev === undefined) {\n    flow.set(\"prevAvailable\", current);\n    return null;\n}\n\nlet diff = current - prev;\nflow.set(\"prevAvailable\", current);\nmsg.diff = diff;\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 490,
-        "y": 120,
+        "x": 1150,
+        "y": 60,
         "wires": [
             [
-                "4a44e6c0c2c05296",
-                "9a58b9cfb57c4c58"
+                "5fd006d4b4049acf",
+                "a949f48f7606c271"
             ]
         ]
     },
     {
-        "id": "4a44e6c0c2c05296",
-        "type": "switch",
-        "z": "7c4f703982b089a6",
-        "name": "Ökning eller minskning?",
-        "property": "diff",
-        "propertyType": "msg",
-        "rules": [
-            {
-                "t": "gt",
-                "v": "0",
-                "vt": "num"
-            },
-            {
-                "t": "lt",
-                "v": "0",
-                "vt": "num"
-            }
-        ],
-        "checkall": "true",
-        "repair": false,
-        "outputs": 2,
-        "x": 150,
-        "y": 180,
-        "wires": [
-            [
-                "a247d42e1832b801"
-            ],
-            [
-                "fa34f6ab096fd804"
-            ]
-        ]
-    },
-    {
-        "id": "a247d42e1832b801",
-        "type": "function",
-        "z": "7c4f703982b089a6",
-        "name": "DMX grön puls (ökning)",
-        "func": "// Grön puls när antalet lediga platser ökar. Anpassa universum och kanaler efter dina armaturer.\nlet universe = 4;\nlet channels = 30;\n\nlet dmxArray = Array(channels).fill(0);\ndmxArray[0] = 100;\ndmxArray[1] = 0;\ndmxArray[2] = 255;\ndmxArray[3] = 0;\n\nmsg.payload = { u: universe, d: dmxArray.join(\",\") };\nmsg.headers = {\"Content-Type\": \"application/x-www-form-urlencoded\"};\n\nlet offArray = Array(channels).fill(0);\nmsg.offPayload = { u: universe, d: offArray.join(\",\") };\n\nreturn msg;",
-        "outputs": 1,
-        "timeout": "",
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 410,
-        "y": 180,
-        "wires": [
-            [
-                "b16621d824f93d89",
-                "536113e54c1c1d38",
-                "432ffa48df3fe917"
-            ]
-        ]
-    },
-    {
-        "id": "fa34f6ab096fd804",
-        "type": "function",
-        "z": "7c4f703982b089a6",
-        "name": "DMX röd puls (minskning)",
-        "func": "// Röd puls när antalet lediga platser minskar.\nlet universe = 4;\nlet channels = 30;\n\nlet dmxArray = Array(channels).fill(0);\ndmxArray[0] = 100;\ndmxArray[1] = 255;\ndmxArray[2] = 0;\ndmxArray[3] = 0;\n\nmsg.payload = { u: universe, d: dmxArray.join(\",\") };\nmsg.headers = {\"Content-Type\": \"application/x-www-form-urlencoded\"};\n\nlet offArray = Array(channels).fill(0);\nmsg.offPayload = { u: universe, d: offArray.join(\",\") };\n\nreturn msg;",
-        "outputs": 1,
-        "timeout": "",
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 410,
-        "y": 220,
-        "wires": [
-            [
-                "b16621d824f93d89",
-                "2d4325a07415039d",
-                "3f8b27774eecb352"
-            ]
-        ]
-    },
-    {
-        "id": "a40ab1429b68ebde",
-        "type": "function",
-        "z": "7c4f703982b089a6",
-        "name": "DMX av",
-        "func": "// Släcker alla kanaler efter pulsen\nmsg.payload = msg.offPayload;\nmsg.headers = {\"Content-Type\": \"application/x-www-form-urlencoded\"};\nreturn msg;",
-        "outputs": 1,
-        "timeout": "",
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 800,
-        "y": 240,
-        "wires": [
-            [
-                "b16621d824f93d89"
-            ]
-        ]
-    },
-    {
-        "id": "b16621d824f93d89",
-        "type": "http request",
-        "z": "7c4f703982b089a6",
-        "name": "Skicka till OLA",
-        "method": "POST",
-        "ret": "txt",
-        "paytoqs": "ignore",
-        "url": "http://localhost:9090/set_dmx",
-        "tls": "",
-        "persist": false,
-        "proxy": "",
-        "insecureHTTPParser": false,
-        "authType": "",
-        "senderr": false,
-        "headers": [],
-        "x": 820,
-        "y": 300,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "536113e54c1c1d38",
-        "type": "delay",
-        "z": "7c4f703982b089a6",
-        "name": "Fördröj 3 s",
-        "pauseType": "delay",
-        "timeout": "3",
-        "timeoutUnits": "seconds",
-        "rate": "1",
-        "nbRateUnits": "1",
-        "rateUnits": "second",
-        "randomFirst": "1",
-        "randomLast": "5",
-        "randomUnits": "seconds",
-        "drop": false,
-        "allowrate": false,
-        "outputs": 1,
-        "x": 770,
-        "y": 180,
-        "wires": [
-            [
-                "a40ab1429b68ebde"
-            ]
-        ]
-    },
-    {
-        "id": "2d4325a07415039d",
-        "type": "delay",
-        "z": "7c4f703982b089a6",
-        "name": "Fördröj 3 s",
-        "pauseType": "delay",
-        "timeout": "3",
-        "timeoutUnits": "seconds",
-        "rate": "1",
-        "nbRateUnits": "1",
-        "rateUnits": "second",
-        "randomFirst": "1",
-        "randomLast": "5",
-        "randomUnits": "seconds",
-        "drop": false,
-        "allowrate": false,
-        "outputs": 1,
-        "x": 630,
-        "y": 260,
-        "wires": [
-            [
-                "a40ab1429b68ebde"
-            ]
-        ]
-    },
-    {
-        "id": "9a58b9cfb57c4c58",
+        "id": "5fd006d4b4049acf",
         "type": "debug",
-        "z": "7c4f703982b089a6",
+        "z": "d1f32c0a30574966",
         "name": "Status",
         "active": true,
         "tosidebar": true,
@@ -273,42 +114,55 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 710,
-        "y": 120,
+        "x": 1390,
+        "y": 100,
         "wires": []
     },
     {
-        "id": "432ffa48df3fe917",
+        "id": "a949f48f7606c271",
+        "type": "function",
+        "z": "d1f32c0a30574966",
+        "name": "Ut: parkering",
+        "func": "// Green pixel on increase, red on decrease. No change gives no pulse.\nif (!msg.diff) return null;\nmsg.topic = 'parking';\nmsg.payload = { diff: msg.diff, available: msg.payload.totalAvailable, sites: msg.payload.sites };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1480,
+        "y": 60,
+        "wires": [
+            [
+                "bc61c5fec65b6a1b"
+            ]
+        ]
+    },
+    {
+        "id": "bc61c5fec65b6a1b",
         "type": "debug",
-        "z": "7c4f703982b089a6",
-        "name": "Grön",
+        "z": "d1f32c0a30574966",
+        "name": "Ut: parkering",
         "active": true,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
+        "complete": "true",
+        "targetType": "full",
         "statusVal": "",
         "statusType": "auto",
-        "x": 610,
-        "y": 180,
+        "x": 1670,
+        "y": 60,
         "wires": []
     },
     {
-        "id": "3f8b27774eecb352",
-        "type": "debug",
-        "z": "7c4f703982b089a6",
-        "name": "Röd",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 610,
-        "y": 220,
+        "id": "8651a283e4ee2de9",
+        "type": "comment",
+        "z": "d1f32c0a30574966",
+        "name": "Koppla in din ljuslogik här",
+        "info": "Byt debug-noden mot din egen nod, till exempel en ljusmotor eller en sACN-utgång. Formatet på msg står i flikens beskrivning.",
+        "x": 1710,
+        "y": 100,
         "wires": []
     }
 ]
