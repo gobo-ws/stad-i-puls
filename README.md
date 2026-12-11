@@ -1,6 +1,6 @@
 # Stad i puls
 
-![Stad i puls](bilder/stad_i_puls.svg)
+<img src="bilder/stad_i_puls.svg" alt="Stad i puls" width="400">
 
 Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera NYX styrs från [Node-RED](https://nodered.org) av öppen data. Ljuset följer hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen rullar in.
 
