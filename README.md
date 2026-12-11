@@ -14,7 +14,7 @@ I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela ve
 
 | Fil | Datakälla | Ut |
 | --- | --- | --- |
-| `stad-i-puls.json` | Besökare, parkering och tåg ihop | Tio NYX via sACN |
+| `stad-i-puls.json` | Besökare, parkering och tåg ihop | Tio NYX via OLA |
 | `rorelsemonster.json` | [Rörelsemönster](https://www.linkoping.se/open/details?esc_entry=74&esc_context=1), Linköpings kommun | `besokare`: pulshastighet och senaste mätning |
 | `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://dukaten.parkknowit.com/docs/api/parkings#get-apiparkingsexternal) | `parking`: förändring i lediga platser |
 | `trafikverket-tagankomst.json` | [Trafikverkets](https://data.trafikverket.se/documentation) tåg via Server-Sent Events | `train_arrival`: ett tåg har ankommit |
@@ -46,17 +46,19 @@ Nyckel och station lägger du som miljövariabler på fliken (dubbelklicka på f
 
 Basen är en lila våg. Ju fler som går förbi i Trädgårdsföreningen, desto snabbare går den. En ledig parkeringsplats skickar en grön pixel genom raden, en upptagen skickar en röd. När ett tåg rullar in blinkar alla lampor rött i 30 sekunder.
 
-Allt räknas ihop till en DMX-bild som går ut som sACN 30 gånger i sekunden.
+Allt räknas ihop till en DMX-bild som skickas till OLA 30 gånger i sekunden.
 
-Det mesta ställs in som miljövariabler på fliken: `SACN_HOST`, `SACN_UNIVERSE`, `START_HOUR` och `END_HOUR`, plus Trafikverkets nyckel och station. Som standard är ljuset tänt från 16 till 22. Längst ned finns knappar för att testa pixlar och tåg och för att styra vågen för hand. Hur besöksantalet blir hastighet står i kommentaren vid besöksdelen.
-
-Ljusmotorn använder npm-modulen `sacn`. Node-RED hämtar den själv vid deploy, så länge `functionExternalModules` är på i `settings.js`. Det är standard.
+Det mesta ställs in som miljövariabler på fliken: `OLA_HOST`, `OLA_PORT`, `OLA_UNIVERSE`, `FPS`, `START_HOUR` och `END_HOUR`, plus Trafikverkets nyckel och station. Som standard är ljuset tänt från 16 till 22. Längst ned finns knappar för att testa pixlar och tåg och för att styra vågen för hand. Hur besöksantalet blir hastighet står i kommentaren vid besöksdelen.
 
 Flödet skriver också lite status till globala variabler (`stadipuls_*`). De används för en separat visning. Ljuset behöver dem inte.
 
 ## DMX
 
-I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och [OLA](https://www.openlighting.org/ola/) sköter den. Flödet skickar sACN till `127.0.0.1` på universum 4. I OLA har universum 4 en E1.31-ingång och dongeln som utgång. Kommer inget fram kan du prova med Pi:ns egen IP i `SACN_HOST`. Har du en sändare som tar emot sACN över nätverket kan du skicka direkt dit och skippa OLA.
+I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och [OLA](https://www.openlighting.org/ola/) sköter den. Flödet skickar DMX-bilden till OLA via HTTP (`set_dmx`) på universum 4 och i OLA är dongeln utgång på samma universum. Bara de 50 kanaler som används skickas.
+
+En tidigare version skickade sACN med npm-modulen `sacn`. Den modulen skickar alltid alla 512 kanaler i varje paket. OLA skickade då hela universumet vidare till dongeln 30 gånger i sekunden och det klarade den inte. Loggen fylldes av "Resource temporarily unavailable" och lamporna fastnade. Med HTTP blir det en tiondel så mycket data och allt flyter. Hackar ljuset ändå kan du sänka `FPS`.
+
+Sätt gärna CRMX-dongeln i en USB 2.0-port. USB 3.0 stör 2,4 GHz, som CRMX använder.
 
 NYX körs i RGBW-läge: kanal 1 dimmer, 2 röd, 3 grön, 4 blå och 5 vit.
 
