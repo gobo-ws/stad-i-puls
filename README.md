@@ -10,12 +10,12 @@ Här ligger flödena som byggts under projektet. Ta gärna ett och byt ut effekt
 
 I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela verket. De andra filerna är delarna var för sig och fungerar även fristående. Alla tre hämtar data och skickar ut resultatet från en nod som heter "Ut". Där kopplar du in din egen ljuslogik. Meddelandena har samma format som ljusmotorn i hela verket tar emot.
 
-| Fil | Datakälla | Ut | Behöver |
-| --- | --- | --- | --- |
-| `stad-i-puls.json` | Besökare, parkering och tåg ihop | Tio NYX via sACN | Allt nedan, plus OLA eller annan sACN-mottagare |
-| `rorelsemonster.json` | [Rörelsemönster](https://www.linkoping.se/open/details?esc_entry=74&esc_context=1), Linköpings kommun | `besokare`: pulshastighet och senaste mätning | Inget |
-| `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://dukaten.parkknowit.com/docs/api/parkings#get-apiparkingsexternal) | `parking`: förändring i lediga platser | Inget |
-| `trafikverket-tagankomst.json` | [Trafikverkets](https://data.trafikverket.se/documentation) tåg via Server-Sent Events | `train_arrival`: ett tåg har ankommit | API-nyckel och `@parasaurolophus/node-red-eventsource` |
+| Fil | Datakälla | Ut |
+| --- | --- | --- |
+| `stad-i-puls.json` | Besökare, parkering och tåg ihop | Tio NYX via sACN |
+| `rorelsemonster.json` | [Rörelsemönster](https://www.linkoping.se/open/details?esc_entry=74&esc_context=1), Linköpings kommun | `besokare`: pulshastighet och senaste mätning |
+| `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://dukaten.parkknowit.com/docs/api/parkings#get-apiparkingsexternal) | `parking`: förändring i lediga platser |
+| `trafikverket-tagankomst.json` | [Trafikverkets](https://data.trafikverket.se/documentation) tåg via Server-Sent Events | `train_arrival`: ett tåg har ankommit |
 
 Exakt vad som finns i varje meddelande står i flikens beskrivning.
 
@@ -40,7 +40,7 @@ Nyckel och station lägger du som miljövariabler på fliken (dubbelklicka på f
 - `trafikverket_authkey`, din API-nyckel
 - `trafikverket_station`, platssignaturen, till exempel `Lp` för Linköping C
 
-### Hela verket
+## Hela verket
 
 Basen är en lila våg. Ju fler som går förbi i Trädgårdsföreningen, desto snabbare går den. En ledig parkeringsplats skickar en grön pixel genom raden, en upptagen skickar en röd. När ett tåg rullar in blinkar alla lampor rött i 30 sekunder.
 
@@ -52,7 +52,7 @@ Ljusmotorn använder npm-modulen `sacn`. Node-RED hämtar den själv vid deploy,
 
 Flödet skriver också lite status till globala variabler (`stadipuls_*`). De används för en separat visning. Ljuset behöver dem inte.
 
-### DMX
+## DMX
 
 I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och [OLA](https://www.openlighting.org/ola/) sköter den. Flödet skickar sACN till `127.0.0.1` på universum 4. I OLA har universum 4 en E1.31-ingång och dongeln som utgång. Kommer inget fram kan du prova med Pi:ns egen IP i `SACN_HOST`. Har du en sändare som tar emot sACN över nätverket kan du skicka direkt dit och skippa OLA.
 
