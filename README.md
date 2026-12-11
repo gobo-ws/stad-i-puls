@@ -1,68 +1,72 @@
 # Stad i puls
 
-Ett ljuskonstverk som hämtar öppen data om staden och gör om den till ljus. Tio Astera Nyx styrs via DMX från Node-RED, och ljuset följer besökare, parkeringar och tåg i Linköping.
+Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera Nyx styrs från Node-RED av öppen data: hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen kommer in.
 
-Projektet har fått stöd av Bertil och Britt Svenssons Stiftelse för Belysningsteknik och är anpassat för Vinterljus i Linköping, som pågår klockan 16 till 22.
+Projektet har fått stöd från Bertil och Britt Svenssons Stiftelse för Belysningsteknik. Verket är gjort för Vinterljus i Linköping och lyser från 16 till 22.
 
-Här ligger flödena jag har byggt längs vägen. Jag har försökt göra dem så att man kan ta ett exempel, byta ut mina ljuseffekter mot sina egna och komma igång.
+Här ligger flödena som byggts under projektet. Ta gärna ett och byt ut effekterna mot egna.
 
-## Innehåll
+## Vad som finns här
 
-**flows/** innehåller det som används i installationen. `stad-i-puls.json` är hela verket, ihopsatt från de andra filerna. De övriga är delarna var för sig och går att använda för sig. Koppla en egen utnod (till exempel OLA) där det står "Koppla in DMX-logik här" eller "KOPPLA HÄR".
+I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela verket. De andra filerna är delarna var för sig och funkar även fristående. Där det står "Koppla in DMX-logik här" eller "KOPPLA HÄR" kopplar du in din egen utnod, till exempel mot OLA.
 
-| Fil | Datakälla | Det behövs |
+| Fil | Datakälla | Behöver |
 | --- | --- | --- |
-| `stad-i-puls.json` | Alla tre ihop: besökare, parkering och tåg styr tio Nyx via sACN | allt nedan, plus OLA eller annan sACN-mottagare |
-| `trafikverket-tagankomst.json` | Trafikverkets tåg, via Server-Sent Events | API-nyckel och paketet `@parasaurolophus/node-red-eventsource` |
+| `stad-i-puls.json` | Besökare, parkering och tåg ihop, tio Nyx via sACN | allt nedan, plus OLA eller annan sACN-mottagare |
+| `trafikverket-tagankomst.json` | Trafikverkets tåg via Server-Sent Events | API-nyckel och `@parasaurolophus/node-red-eventsource` |
 | `rorelsemonster.json` | Rörelsemönster, Linköpings kommun | inget |
-| `parkering-linkoping-dukaten.json` | Parkering via Dukaten. Skickar grön puls när fler platser blir lediga, röd när färre, till OLA. | inget |
+| `parkering-linkoping-dukaten.json` | Parkering via Dukaten, grön puls när platser blir lediga och röd när de fylls | inget |
 
-**examples/** innehåller andra datakällor jag har provat men som inte används i installationen.
+I `examples/` ligger andra datakällor som testats men inte används i verket.
 
 | Fil | Datakälla |
 | --- | --- |
 | `malarbron-broexempel.json` | Broöppningar på Mälarbron, Södertälje kommun |
 | `smhi-temp.json` | Lufttemperatur från SMHI |
-| `parkering-linkoping-old.json` | Det gamla parkerings-API:et. Fungerar inte längre, ligger kvar som exempel. |
+| `parkering-linkoping-old.json` | Det gamla parkerings-API:et. Funkar inte längre men får ligga kvar. |
 
-## Komma igång
+## Kom igång
 
-1. Öppna Node-RED och välj Import i menyn. Välj en av filerna.
-2. Läs texten i flikens egenskaper. Där står vad flödet gör och vad det kräver.
-3. Tryck på Deploy.
+Importera en fil i Node-RED (Import i menyn), läs texten på fliken och tryck Deploy. I fliktexten står vad flödet gör och vad som behövs.
 
 ### Trafikverket
 
-Registrera dig på [data.trafikverket.se](https://data.trafikverket.se/documentation) och hämta en API-nyckel. Installera paketet `@parasaurolophus/node-red-eventsource` under Hantera paletter. Utan paketet startar inga flöden alls, så installera det innan du importerar.
+Du behöver en egen API-nyckel från [data.trafikverket.se](https://data.trafikverket.se/documentation). Installera också `@parasaurolophus/node-red-eventsource` under Hantera paletter innan du importerar. Saknas paketet startar inga flöden alls.
 
-Nyckeln och stationen anges som miljövariabler i flikens egenskaper (Redigera flik, Miljövariabler):
+Nyckel och station lägger du som miljövariabler på fliken (Redigera flik, Miljövariabler):
 
-- `trafikverket_authkey`: din API-nyckel
-- `trafikverket_station`: platssignatur, till exempel `Lp` för Linköping C
+- `trafikverket_authkey`, din API-nyckel
+- `trafikverket_station`, platssignaturen, till exempel `Lp` för Linköping C
 
-### Flödet Stad i puls
+### Hela verket
 
-En lila våg är bas, och hastigheten följer antalet besökare i Trädgårdsföreningen. Ovanpå vandrar en grön pixel när fler parkeringsplatser blir lediga och en röd när färre blir det. När ett tåg ankommer blinkar alla armaturer rött i 30 sekunder. Allt skickas som en enda DMX-bild med sACN, 30 gånger per sekund, så att delarna inte skriver över varandra.
+Basen är en lila våg. Ju fler som går förbi i Trädgårdsföreningen, desto snabbare går den. Blir en parkeringsplats ledig vandrar en grön pixel genom raden. Blir en upptagen kommer en röd. När ett tåg rullar in blinkar alla lampor rött i 30 sekunder.
 
-Inställningar ligger som miljövariabler i flikens egenskaper (SACN_HOST, SACN_UNIVERSE, START_HOUR, END_HOUR). Trafikverkets nyckel och station läggs till där också. Ljuset är tänt klockan 16 till 22. Vågens hastighet och testknappar för pixlar och tåg finns som injektnoder längst ned i flödet. Hur besöksantalet blir vågens hastighet står i kommentaren vid besöksdelen.
+Allt räknas ihop till en DMX-bild som går ut som sACN 30 gånger i sekunden.
 
-Ljusmotorn använder npm-modulen `sacn`. Node-RED installerar den själv vid deploy om `functionExternalModules` är på i `settings.js`, vilket är standard.
+Det mesta ställs in som miljövariabler på fliken: `SACN_HOST`, `SACN_UNIVERSE`, `START_HOUR` och `END_HOUR`, plus Trafikverkets nyckel och station. Längst ned finns knappar för att testa pixlar och tåg och för att styra vågen för hand. Hur besöksantalet blir hastighet står i kommentaren vid besöksdelen.
 
-Flödet skriver också status till några globala variabler (`stadipuls_*`). De är till för en separat statusvisning och behövs inte för ljuset.
+Ljusmotorn använder npm-modulen `sacn`. Node-RED hämtar den själv vid deploy, så länge `functionExternalModules` är på i `settings.js`. Det är den från start.
 
-### DMX via OLA
+Flödet skriver också lite status till globala variabler (`stadipuls_*`). De används för en separat visning. Ljuset behöver dem inte.
 
-I installationen sitter en USB-sändare för CRMX på samma Raspberry Pi. OLA är drivrutin för den. `stad-i-puls.json` skickar sACN till `127.0.0.1`, universum 4, och i OLA har universum 4 en E1.31-ingång och USB-enheten som utgång. Tar OLA inte emot på 127.0.0.1, sätt `SACN_HOST` till datorns egen IP-adress. Har du en sändare som tar emot sACN över nätverket kan du skicka direkt till den och hoppa över OLA.
+### DMX
 
-Parkeringsflödena skickar till OLA på `http://localhost:9090/set_dmx`, universum 4. Ändra adress och universum i funktionsnoderna om din uppsättning ser annorlunda ut. Färgerna är gjorda för Astera Nyx i RGBW-läge: kanal 1 är dimmer, 2 röd, 3 grön, 4 blå och 5 vit.
+I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och OLA sköter den. Flödet skickar sACN till `127.0.0.1` på universum 4. I OLA har universum 4 en E1.31-ingång och dongeln som utgång. Kommer inget fram kan du prova med Pi:ns egen IP i `SACN_HOST`. Har du en sändare som tar emot sACN över nätverket kan du skicka direkt dit och strunta i OLA.
+
+Parkeringsflödena skickar än så länge till OLA via HTTP, `http://localhost:9090/set_dmx` på universum 4. Adress och universum ändrar du i funktionsnoderna.
+
+Nyx körs i RGBW-läge: kanal 1 dimmer, 2 röd, 3 grön, 4 blå och 5 vit.
 
 ## Om datakällorna
 
-Öppen data fungerar inte alltid som dokumentationen säger. Det här är det jag stötte på:
+Öppen data gör inte alltid som dokumentationen lovar.
 
-- **Rörelsemönster:** Av fem mätpunkter gav bara en (343, Trädgårdsföreningen) användbar data, och den saknade data vissa dagar. Flödet går mot en lugn grundhastighet när data uteblir.
-- **Parkering:** Dukaten uppdaterar ungefär var 125:e sekund, och bara 9 av 562 parkeringar rapporterar antal lediga platser (november 2026).
-- **Trafikverket:** Bra dokumentation och stabilt, men det tar en stund att komma in i frågespråket.
+Rörelsemönster har fem mätpunkter men bara en gav användbar data: 343 i Trädgårdsföreningen. Vissa dagar kom ingen data därifrån heller. Då går vågen ner mot en lugn grundtakt i stället för att stanna.
+
+Dukaten uppdaterar ungefär var 125:e sekund. I november 2026 var det bara 9 av 562 parkeringar som rapporterade lediga platser.
+
+Trafikverket är stabilt och väldokumenterat. Frågespråket tar en stund att lära sig.
 
 ## Licens
 
