@@ -33,9 +33,9 @@ Importera en fil i Node-RED (Import i menyn), läs texten på fliken och tryck D
 
 ### Trafikverket
 
-Du behöver en egen API-nyckel från [data.trafikverket.se](https://data.trafikverket.se/documentation). Installera också [`@parasaurolophus/node-red-eventsource`](https://flows.nodered.org/node/@parasaurolophus/node-red-eventsource) under Hantera paletter innan du importerar. Saknas paketet startar inga flöden alls.
+Du behöver en egen API-nyckel från [data.trafikverket.se](https://data.trafikverket.se/documentation). Installera också [`@parasaurolophus/node-red-eventsource`](https://flows.nodered.org/node/@parasaurolophus/node-red-eventsource) via Manage palette innan du importerar. Saknas paketet startar inga flöden alls.
 
-Nyckel och station lägger du som miljövariabler på fliken (Redigera flik, Miljövariabler):
+Nyckel och station lägger du som miljövariabler på fliken (dubbelklicka på fliken, Edit flow, Environment Variables):
 
 - `trafikverket_authkey`, din API-nyckel
 - `trafikverket_station`, platssignaturen, till exempel `Lp` för Linköping C
