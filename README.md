@@ -58,6 +58,8 @@ I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och [OLA](https
 
 En tidigare version skickade sACN med npm-modulen `sacn`. Den modulen skickar alltid alla 512 kanaler i varje paket. OLA skickade då hela universumet vidare till dongeln 30 gånger i sekunden och det klarade den inte. Loggen fylldes av "Resource temporarily unavailable" och lamporna fastnade. Med HTTP blir det en tiondel så mycket data och allt flyter. Hackar ljuset ändå kan du sänka `FPS`.
 
+Mätningar visar att CRMX Nova USB TX tar emot ungefär 8 kB/s via USB, oavsett vilken hastighet porten öppnas med. Det räcker till cirka 280 kanaler vid 30 bilder per sekund, eller ett fullt universum vid cirka 15. Därför skickar flödet bara de kanaler som används.
+
 NYX körs i RGBW-läge: kanal 1 dimmer, 2 röd, 3 grön, 4 blå och 5 vit.
 
 ## Om datakällorna
