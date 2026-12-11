@@ -66,7 +66,7 @@ Rörelsemönster har fem mätpunkter men bara en gav användbar data: 343 i Trä
 
 Dukaten uppdaterar ungefär var 125:e sekund. I november 2026 var det bara 9 av 562 parkeringar som rapporterade lediga platser.
 
-Trafikverket är stabilt och väldokumenterat. Frågespråket tar en stund att lära sig.
+Trafikverket är stabilt och väldokumenterat, men det tar en stund att komma in i hur XML-frågorna byggs upp.
 
 ## Licens
 
