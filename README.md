@@ -1,6 +1,6 @@
 # Stad i puls
 
-Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera Nyx styrs från [Node-RED](https://nodered.org) av öppen data: hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen kommer in.
+Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera NYX styrs från [Node-RED](https://nodered.org) av öppen data. Hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen kommer in.
 
 Projektet har fått stöd från [Bertil och Britt Svenssons Stiftelse för Belysningsteknik](https://www.belysningsstiftelsen.se/).
 
@@ -12,7 +12,7 @@ I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela ve
 
 | Fil | Datakälla | Ut | Behöver |
 | --- | --- | --- | --- |
-| `stad-i-puls.json` | Besökare, parkering och tåg ihop | tio Nyx via sACN | allt nedan, plus OLA eller annan sACN-mottagare |
+| `stad-i-puls.json` | Besökare, parkering och tåg ihop | tio NYX via sACN | allt nedan, plus OLA eller annan sACN-mottagare |
 | `rorelsemonster.json` | Rörelsemönster, Linköpings kommun | `besokare`: pulshastighet och senaste mätning | inget |
 | `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://www.dukaten.se) | `parking`: förändring i lediga platser | inget |
 | `trafikverket-tagankomst.json` | Trafikverkets tåg via Server-Sent Events | `train_arrival`: ett tåg har ankommit | API-nyckel och `@parasaurolophus/node-red-eventsource` |
@@ -56,7 +56,7 @@ Flödet skriver också lite status till globala variabler (`stadipuls_*`). De an
 
 I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och [OLA](https://www.openlighting.org/ola/) sköter den. Flödet skickar sACN till `127.0.0.1` på universum 4. I OLA har universum 4 en E1.31-ingång och dongeln som utgång. Kommer inget fram kan du prova med Pi:ns egen IP i `SACN_HOST`. Har du en sändare som tar emot sACN över nätverket kan du skicka direkt dit och skippa OLA.
 
-Nyx körs i RGBW-läge: kanal 1 dimmer, 2 röd, 3 grön, 4 blå och 5 vit.
+NYX körs i RGBW-läge: kanal 1 dimmer, 2 röd, 3 grön, 4 blå och 5 vit.
 
 ## Om datakällorna
 
