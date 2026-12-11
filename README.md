@@ -1,8 +1,8 @@
 # Stad i puls
 
-Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera Nyx styrs från Node-RED av öppen data: hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen kommer in.
+Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio Astera Nyx styrs från [Node-RED](https://nodered.org) av öppen data: hur många som går förbi i Trädgårdsföreningen, hur parkeringarna fylls och töms och när tågen kommer in.
 
-Projektet har fått stöd från Bertil och Britt Svenssons Stiftelse för Belysningsteknik. Verket är gjort för Vinterljus i Linköping och lyser från 16 till 22.
+Projektet har fått stöd från [Bertil och Britt Svenssons Stiftelse för Belysningsteknik](https://www.belysningsstiftelsen.se/).
 
 Här ligger flödena som byggts under projektet. Ta gärna ett och byt ut effekterna mot egna.
 
@@ -15,7 +15,7 @@ I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela ve
 | `stad-i-puls.json` | Besökare, parkering och tåg ihop, tio Nyx via sACN | allt nedan, plus OLA eller annan sACN-mottagare |
 | `trafikverket-tagankomst.json` | Trafikverkets tåg via Server-Sent Events | API-nyckel och `@parasaurolophus/node-red-eventsource` |
 | `rorelsemonster.json` | Rörelsemönster, Linköpings kommun | inget |
-| `parkering-linkoping-dukaten.json` | Parkering via Dukaten, grön puls när platser blir lediga och röd när de fylls | inget |
+| `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://www.dukaten.se), grön puls när platser blir lediga och röd när de fylls | inget |
 
 I `examples/` ligger andra datakällor som testats men inte används i verket.
 
@@ -44,7 +44,7 @@ Basen är en lila våg. Ju fler som går förbi i Trädgårdsföreningen, desto 
 
 Allt räknas ihop till en DMX-bild som går ut som sACN 30 gånger i sekunden.
 
-Det mesta ställs in som miljövariabler på fliken: `SACN_HOST`, `SACN_UNIVERSE`, `START_HOUR` och `END_HOUR`, plus Trafikverkets nyckel och station. Längst ned finns knappar för att testa pixlar och tåg och för att styra vågen för hand. Hur besöksantalet blir hastighet står i kommentaren vid besöksdelen.
+Det mesta ställs in som miljövariabler på fliken: `SACN_HOST`, `SACN_UNIVERSE`, `START_HOUR` och `END_HOUR`, plus Trafikverkets nyckel och station. Som standard är ljuset tänt från 16 till 22. Längst ned finns knappar för att testa pixlar och tåg och för att styra vågen för hand. Hur besöksantalet blir hastighet står i kommentaren vid besöksdelen.
 
 Ljusmotorn använder npm-modulen `sacn`. Node-RED hämtar den själv vid deploy, så länge `functionExternalModules` är på i `settings.js`. Det är den från start.
 
@@ -52,7 +52,7 @@ Flödet skriver också lite status till globala variabler (`stadipuls_*`). De an
 
 ### DMX
 
-I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och OLA sköter den. Flödet skickar sACN till `127.0.0.1` på universum 4. I OLA har universum 4 en E1.31-ingång och dongeln som utgång. Kommer inget fram kan du prova med Pi:ns egen IP i `SACN_HOST`. Har du en sändare som tar emot sACN över nätverket kan du skicka direkt dit och strunta i OLA.
+I installationen sitter en USB-dongel för CRMX i Raspberry Pi:n och [OLA](https://www.openlighting.org/ola/) sköter den. Flödet skickar sACN till `127.0.0.1` på universum 4. I OLA har universum 4 en E1.31-ingång och dongeln som utgång. Kommer inget fram kan du prova med Pi:ns egen IP i `SACN_HOST`. Har du en sändare som tar emot sACN över nätverket kan du skicka direkt dit och strunta i OLA.
 
 Parkeringsflödena skickar än så länge till OLA via HTTP, `http://localhost:9090/set_dmx` på universum 4. Adress och universum ändrar du i funktionsnoderna.
 
