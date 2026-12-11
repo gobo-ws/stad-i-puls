@@ -14,7 +14,7 @@ I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela ve
 | Fil | Datakälla | Ut | Behöver |
 | --- | --- | --- | --- |
 | `stad-i-puls.json` | Besökare, parkering och tåg ihop | Tio NYX via sACN | Allt nedan, plus OLA eller annan sACN-mottagare |
-| `rorelsemonster.json` | Rörelsemönster, Linköpings kommun | `besokare`: pulshastighet och senaste mätning | Inget |
+| `rorelsemonster.json` | [Rörelsemönster](https://www.linkoping.se/open/details?esc_entry=74&esc_context=1), Linköpings kommun | `besokare`: pulshastighet och senaste mätning | Inget |
 | `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://dukaten.parkknowit.com/docs/api/parkings#get-apiparkingsexternal) | `parking`: förändring i lediga platser | Inget |
 | `trafikverket-tagankomst.json` | Trafikverkets tåg via Server-Sent Events | `train_arrival`: ett tåg har ankommit | API-nyckel och `@parasaurolophus/node-red-eventsource` |
 
@@ -34,7 +34,7 @@ Importera en fil i Node-RED (Import i menyn), läs texten på fliken och tryck D
 
 ### Trafikverket
 
-Du behöver en egen API-nyckel från [data.trafikverket.se](https://data.trafikverket.se/documentation). Installera också `@parasaurolophus/node-red-eventsource` under Hantera paletter innan du importerar. Saknas paketet startar inga flöden alls.
+Du behöver en egen API-nyckel från [data.trafikverket.se](https://data.trafikverket.se/documentation). Installera också [`@parasaurolophus/node-red-eventsource`](https://flows.nodered.org/node/@parasaurolophus/node-red-eventsource) under Hantera paletter innan du importerar. Saknas paketet startar inga flöden alls.
 
 Nyckel och station lägger du som miljövariabler på fliken (Redigera flik, Miljövariabler):
 
