@@ -15,7 +15,7 @@ I `flows/` ligger det som körs i installationen. `stad-i-puls.json` är hela ve
 | --- | --- | --- | --- |
 | `stad-i-puls.json` | Besökare, parkering och tåg ihop | Tio NYX via sACN | Allt nedan, plus OLA eller annan sACN-mottagare |
 | `rorelsemonster.json` | Rörelsemönster, Linköpings kommun | `besokare`: pulshastighet och senaste mätning | Inget |
-| `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://www.dukaten.se) | `parking`: förändring i lediga platser | Inget |
+| `parkering-linkoping-dukaten.json` | Parkering via [Dukaten](https://dukaten.parkknowit.com/docs/api/parkings#get-apiparkingsexternal) | `parking`: förändring i lediga platser | Inget |
 | `trafikverket-tagankomst.json` | Trafikverkets tåg via Server-Sent Events | `train_arrival`: ett tåg har ankommit | API-nyckel och `@parasaurolophus/node-red-eventsource` |
 
 Exakt vad som finns i varje meddelande står i flikens beskrivning.
