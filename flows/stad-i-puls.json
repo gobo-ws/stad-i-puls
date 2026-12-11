@@ -1,22 +1,18 @@
 [
     {
-        "id": "4fa153d83e148784",
+        "id": "ccb1457cb5a16089",
         "type": "tab",
         "label": "Stad i puls",
         "disabled": false,
+        "info": "Flödet för Stad i puls. Tre öppna datakällor styr tio Astera Nyx. Ljusmotorn skickar sACN till OLA, som skickar vidare till USB-sändaren för CRMX.\nBas är en lila våg vars hastighet följer antalet besökare i Trädgårdsföreningen (Rörelsemönster, mätpunkt 343). Fler besökare ger snabbare våg, från en våg var 20:e sekund till en varannan sekund (se kommentaren vid besöksdelen). Ovanpå vandrar en grön pixel när fler parkeringsplatser blir lediga och en röd när färre blir lediga (Dukaten). När ett tåg ankommer blinkar alla armaturer rött i 30 sekunder (Trafikverket).\nLjuset körs klockan 16 till 22. Utanför tiden släcks allt.\nsACN-mottagare, universum och tider ändras i flikens egenskaper under Miljövariabler (SACN_HOST, SACN_UNIVERSE, START_HOUR, END_HOUR). Ändringarna gäller efter nästa deploy.\nKräver paketet @parasaurolophus/node-red-eventsource och egna miljövariabler för Trafikverket (trafikverket_authkey och trafikverket_station, se kommentaren vid tågdelen). Ljusmotorn använder npm-modulen sacn (installeras automatiskt vid deploy om functionExternalModules är på i settings.js).\nI OLA ska universum 4 ha en E1.31-ingång och USB-enheten som utgång. Nyx patchas från adress 1, fem kanaler per armatur (dimmer, R, G, B, W).\nVåghastigheten kan styras manuellt med injektnoderna längst ned.\nMätpunkt 343 och Dukatens parkeringar gäller Linköping. Vill du använda flödet i en annan stad byter du mätpunkt i noden \"Bygg URL\" och parkerings-API i \"Hämta parkeringsdata\".\nFlödet skriver också status till de globala variablerna stadipuls_besokare, stadipuls_motor och stadipuls_handelser. De är till för en separat statusvisning och behövs inte för att ljuset ska fungera.\nDatakällorna har egna användarvillkor.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)",
         "env": [
             {
-                "name": "OLA_HOST",
-                "value": "localhost",
+                "name": "SACN_HOST",
+                "value": "127.0.0.1",
                 "type": "str"
             },
             {
-                "name": "OLA_PORT",
-                "value": "9090",
-                "type": "num"
-            },
-            {
-                "name": "OLA_UNIVERSE",
+                "name": "SACN_UNIVERSE",
                 "value": "4",
                 "type": "num"
             },
@@ -30,23 +26,22 @@
                 "value": "22",
                 "type": "num"
             }
-        ],
-        "info": "Flödet för Stad i puls. Tre öppna datakällor styr tio Astera Nyx via OLA.\nBas är en lila våg vars hastighet följer antalet besökare i Trädgårdsföreningen (Rörelsemönster, mätpunkt 343). Ovanpå vandrar en grön pixel när fler parkeringsplatser blir lediga och en röd när färre blir lediga (Dukaten). När ett tåg ankommer blinkar alla armaturer rött i 30 sekunder (Trafikverket).\nLjuset körs klockan 16 till 22. Utanför tiden släcks allt.\nOLA-adress, port, universum och tider ändras i flikens egenskaper under Miljövariabler (OLA_HOST, OLA_PORT, OLA_UNIVERSE, START_HOUR, END_HOUR). Ändringarna gäller efter nästa deploy.\nKräver paketet @parasaurolophus/node-red-eventsource och egna miljövariabler för Trafikverket (trafikverket_authkey och trafikverket_station, se kommentaren vid tågdelen). OLA ska ligga på localhost:9090 och Nyx patchas på universum 4 från adress 1, fem kanaler per armatur (dimmer, R, G, B, W).\nVåghastigheten kan styras manuellt med injektnoderna längst ned.\nAv Johan Nilsson, [gobo.ws](https://gobo.ws)"
+        ]
     },
     {
-        "id": "f0cb2048604b253c",
+        "id": "56392a90f9dcd538",
         "type": "comment",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "1. Besökare: lila vågens hastighet",
-        "info": "Hämtar besökare vid Trädgårdsföreningen var 15:e minut och sparar pulshastigheten i flow-variabeln currentPulseHz, som ljusmotorn läser.",
-        "x": 160,
-        "y": 30,
+        "info": "Hämtar besökare vid Trädgårdsföreningen var 15:e minut och sparar pulshastigheten i flow-variabeln currentPulseHz, som ljusmotorn läser.\n\nSå räknas hastigheten:\nMedelvärdet av de tre senaste mätningarna (ungefär 45 minuter) räknas om linjärt: 0 till 45 förbipasserande blir 0,1 till 1,0 Hz. Fler än 45 räknas som 45. Saknas färsk data (äldre än 2 timmar) glider värdet sakta mot 0,2 Hz.\nLjusmotorn multiplicerar med speedFactor (0,5), så vågen går i 0,05 till 0,5 Hz. Ny hastighet nås mjukt, ungefär två tredjedelar efter 60 sekunder (glide).\n\nHz är antal vågor per sekund. 0,05 Hz är en våg var 20:e sekund, 0,5 Hz en våg varannan sekund. Ungefär en våglängd ryms över de tio armaturerna (waveWidth 0,8) och ljuset går aldrig under 65 procent (waveFloor).\n\nDe manuella knapparna (0,2 och 0,5 Hz) går förbi speedFactor och ger exakt den hastigheten.",
+        "x": 190,
+        "y": 20,
         "wires": []
     },
     {
-        "id": "52567e6cc480b99a",
+        "id": "2b5401145a20af74",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Skicka förfrågan var 15:e minut",
         "props": [
             {
@@ -60,18 +55,18 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 170,
-        "y": 80,
+        "x": 180,
+        "y": 60,
         "wires": [
             [
-                "1c6c251963e1c1ac"
+                "d9cff37cdd4e2f59"
             ]
         ]
     },
     {
-        "id": "1c6c251963e1c1ac",
+        "id": "d9cff37cdd4e2f59",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Bygg URL (343)",
         "func": "const locationId = 343;\nconst now = new Date();\nconst to = new Date(now);\nconst from = new Date(now.getTime() - 4 * 60 * 60 * 1000);\n\nfunction fmt(d) {\n    return d.toISOString().slice(0, 19);\n}\n\nconst fromStr = encodeURIComponent(fmt(from));\nconst toStr = encodeURIComponent(fmt(to));\n\nmsg.url = `https://rorelsemonster.linkoping.se/api/v1/LocationData?Location_Id=${locationId}&From_DateTime=${fromStr}&To_DateTime=${toStr}`;\nreturn msg;",
         "outputs": 1,
@@ -80,18 +75,18 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 350,
-        "y": 80,
+        "x": 430,
+        "y": 60,
         "wires": [
             [
-                "2abbc2a94eed1251"
+                "d8eb6d2b30d236d4"
             ]
         ]
     },
     {
-        "id": "2abbc2a94eed1251",
+        "id": "d8eb6d2b30d236d4",
         "type": "http request",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Hämta besökare (Rörelsemönster API)",
         "method": "GET",
         "ret": "obj",
@@ -104,21 +99,21 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 560,
-        "y": 80,
+        "x": 690,
+        "y": 60,
         "wires": [
             [
-                "95263e8032e8b51c",
-                "d6d11c7ea0c468a1"
+                "55a6d75a19b42993",
+                "a99945a720cc1e6b"
             ]
         ]
     },
     {
-        "id": "d6d11c7ea0c468a1",
+        "id": "a99945a720cc1e6b",
         "type": "debug",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Rådata (kontroll)",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
@@ -126,46 +121,46 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 770,
-        "y": 40,
+        "x": 960,
+        "y": 100,
         "wires": []
     },
     {
-        "id": "95263e8032e8b51c",
+        "id": "55a6d75a19b42993",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Extrahera senaste mätning",
         "func": "const data = msg.payload;\nlet result;\n\nif (data && data.length > 0) {\n    const latest = data[0];\n    result = {\n        registeredTime: latest.registeredTime,\n        passersBy: latest.passersBy,\n        dwellTime: latest.dwellTime\n    };\n} else {\n    result = {\n        registeredTime: null,\n        passersBy: null,\n        dwellTime: null\n    };\n}\n\nmsg.payload = result;\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
-        "x": 790,
-        "y": 120,
+        "x": 990,
+        "y": 60,
         "wires": [
             [
-                "d485ac0e4d70e695"
+                "59203ce550194de7"
             ]
         ]
     },
     {
-        "id": "d485ac0e4d70e695",
+        "id": "59203ce550194de7",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Trend + glidande medelvärde + pulshastighet",
-        "func": "// Trend, glidande medelvärde och pulshastighet för Trädgårdsföreningen (AP 343)\n\n// Skala: 45 förbipasserande räknas som \"många\". Anpassad för kvällstimmarna (16-22).\nconst MIN_FLOW = 0;\nconst MAX_FLOW = 45;\nconst MIN_PULSE_HZ = 0.1;\nconst MAX_PULSE_HZ = 1.0;\n\n// Glidande medelvärde över de senaste mätningarna, för att undvika hopp i pulsen\nconst WINDOW = 3;\n\n// Saknad eller gammal data: gå mot en lugn hastighet i stället för att stanna\nconst IDLE_HZ = 0.2;\nconst EASE = 0.2;           // andel av avståndet till IDLE_HZ som tas per hämtning\nconst STALE_MINUTES = 120;  // mätningar äldre än så räknas som saknade\n\nconst current = msg.payload;\n\n// registeredTime saknar tidszon och är UTC\nconst registered = current.registeredTime ? new Date(current.registeredTime + 'Z').getTime() : NaN;\nconst latencyMinutes = isNaN(registered) ? null : Math.round((Date.now() - registered) / 60000);\nconst hasData = current.passersBy != null && latencyMinutes !== null && latencyMinutes <= STALE_MINUTES;\n\nif (!hasData) {\n    const lastHz = flow.get('currentPulseHz') || IDLE_HZ;\n    const pulseHz = lastHz + (IDLE_HZ - lastHz) * EASE;\n    flow.set('currentPulseHz', pulseHz);\n    flow.set('passersByHistory', []);   // blanda inte gamla mätningar med nya\n\n    node.warn(\"Ingen färsk data från mätpunkt 343, pulsen går mot grundhastigheten\");\n    node.status({fill: \"yellow\", shape: \"ring\", text: \"Saknar färsk data\"});\n\n    msg.payload = {\n        registeredTime: current.registeredTime || null,\n        passersBy: null,\n        dwellTime: null,\n        smoothedPassersBy: Math.round((flow.get('lastSmoothed') || 0) * 10) / 10,\n        trend: 0,\n        trendLabel: \"ingen ny data\",\n        suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n        latencyMinutes: latencyMinutes\n    };\n    // Publicera för simulatorn\n    global.set('stadipuls_besokare', { fresh: false, passersBy: null, smoothedPassersBy: msg.payload.smoothedPassersBy, trendLabel: msg.payload.trendLabel, pulseHz: msg.payload.suggestedPulseHz, latencyMinutes: latencyMinutes, registeredTime: msg.payload.registeredTime, updated: Date.now() });\n    return msg;\n}\n\n// Trend jämfört med föregående mätning\nconst previous = flow.get('tradgardsforeningen_previous') || null;\nlet trend = 0;\nlet trendLabel = \"okänd (första mätningen)\";\n\nif (previous) {\n    trend = current.passersBy - previous.passersBy;\n    if (trend > 0) trendLabel = \"ökar\";\n    else if (trend < 0) trendLabel = \"minskar\";\n    else trendLabel = \"oförändrat\";\n}\n\n// Glidande medelvärde\nconst history = flow.get('passersByHistory') || [];\nhistory.push(current.passersBy);\nif (history.length > WINDOW) history.shift();\nflow.set('passersByHistory', history);\nconst smoothedPassersBy = history.reduce((a, b) => a + b, 0) / history.length;\nflow.set('lastSmoothed', smoothedPassersBy);\n\n// Översätt det utjämnade värdet till pulshastighet\nconst clamped = Math.max(MIN_FLOW, Math.min(MAX_FLOW, smoothedPassersBy));\nconst pulseHz = MIN_PULSE_HZ + (clamped - MIN_FLOW) / (MAX_FLOW - MIN_FLOW) * (MAX_PULSE_HZ - MIN_PULSE_HZ);\n\nflow.set('tradgardsforeningen_previous', current);\nflow.set('currentPulseHz', pulseHz);\n\n// Decimaltecken som komma i statusraden\nconst sv = n => String(n).replace('.', ',');\nnode.status({fill: \"green\", shape: \"dot\", text: sv(Math.round(smoothedPassersBy * 10) / 10) + \" passerande, \" + sv(Math.round(pulseHz * 100) / 100) + \" Hz\"});\n\nmsg.payload = {\n    ...current,\n    smoothedPassersBy: Math.round(smoothedPassersBy * 10) / 10,\n    trend: trend,\n    trendLabel: trendLabel,\n    suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n    latencyMinutes: latencyMinutes\n};\n\n// Publicera för simulatorn\nglobal.set('stadipuls_besokare', { fresh: true, passersBy: current.passersBy, smoothedPassersBy: msg.payload.smoothedPassersBy, trendLabel: trendLabel, pulseHz: msg.payload.suggestedPulseHz, latencyMinutes: latencyMinutes, registeredTime: current.registeredTime, updated: Date.now() });\n\nreturn msg;",
+        "func": "// Trend, moving average and pulse rate for Trädgårdsföreningen (location 343)\n\n// Scale: 45 passers-by counts as \"many\". Tuned for the evening hours (16-22).\nconst MIN_FLOW = 0;\nconst MAX_FLOW = 45;\nconst MIN_PULSE_HZ = 0.1;\nconst MAX_PULSE_HZ = 1.0;\n\n// Moving average over the latest readings, to avoid jumps in the pulse\nconst WINDOW = 3;\n\n// Missing or stale data: ease towards a calm rate instead of stopping\nconst IDLE_HZ = 0.2;\nconst EASE = 0.2;           // fraction of the distance to IDLE_HZ covered per fetch\nconst STALE_MINUTES = 120;  // readings older than this count as missing\n\nconst current = msg.payload;\n\n// registeredTime has no time zone and is UTC\nconst registered = current.registeredTime ? new Date(current.registeredTime + 'Z').getTime() : NaN;\nconst latencyMinutes = isNaN(registered) ? null : Math.round((Date.now() - registered) / 60000);\nconst hasData = current.passersBy != null && latencyMinutes !== null && latencyMinutes <= STALE_MINUTES;\n\nif (!hasData) {\n    const lastHz = flow.get('currentPulseHz') || IDLE_HZ;\n    const pulseHz = lastHz + (IDLE_HZ - lastHz) * EASE;\n    flow.set('currentPulseHz', pulseHz);\n    flow.set('passersByHistory', []);   // do not mix old readings with new ones\n\n    node.warn(\"Ingen färsk data från mätpunkt 343, pulsen går mot grundhastigheten\");\n    node.status({fill: \"yellow\", shape: \"ring\", text: \"Saknar färsk data\"});\n\n    msg.payload = {\n        registeredTime: current.registeredTime || null,\n        passersBy: null,\n        dwellTime: null,\n        smoothedPassersBy: Math.round((flow.get('lastSmoothed') || 0) * 10) / 10,\n        trend: 0,\n        trendLabel: \"ingen ny data\",\n        suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n        latencyMinutes: latencyMinutes\n    };\n    // Optional: published for an external status view, not used by this flow\n    global.set('stadipuls_besokare', { fresh: false, passersBy: null, smoothedPassersBy: msg.payload.smoothedPassersBy, trendLabel: msg.payload.trendLabel, pulseHz: msg.payload.suggestedPulseHz, latencyMinutes: latencyMinutes, registeredTime: msg.payload.registeredTime, updated: Date.now() });\n    return msg;\n}\n\n// Trend compared with the previous reading\nconst previous = flow.get('tradgardsforeningen_previous') || null;\nlet trend = 0;\nlet trendLabel = \"okänd (första mätningen)\";\n\nif (previous) {\n    trend = current.passersBy - previous.passersBy;\n    if (trend > 0) trendLabel = \"ökar\";\n    else if (trend < 0) trendLabel = \"minskar\";\n    else trendLabel = \"oförändrat\";\n}\n\n// Moving average\nconst history = flow.get('passersByHistory') || [];\nhistory.push(current.passersBy);\nif (history.length > WINDOW) history.shift();\nflow.set('passersByHistory', history);\nconst smoothedPassersBy = history.reduce((a, b) => a + b, 0) / history.length;\nflow.set('lastSmoothed', smoothedPassersBy);\n\n// Map the smoothed value to a pulse rate\nconst clamped = Math.max(MIN_FLOW, Math.min(MAX_FLOW, smoothedPassersBy));\nconst pulseHz = MIN_PULSE_HZ + (clamped - MIN_FLOW) / (MAX_FLOW - MIN_FLOW) * (MAX_PULSE_HZ - MIN_PULSE_HZ);\n\nflow.set('tradgardsforeningen_previous', current);\nflow.set('currentPulseHz', pulseHz);\n\n// Comma as decimal separator in the status text\nconst sv = n => String(n).replace('.', ',');\nnode.status({fill: \"green\", shape: \"dot\", text: sv(Math.round(smoothedPassersBy * 10) / 10) + \" passerande, \" + sv(Math.round(pulseHz * 100) / 100) + \" Hz\"});\n\nmsg.payload = {\n    ...current,\n    smoothedPassersBy: Math.round(smoothedPassersBy * 10) / 10,\n    trend: trend,\n    trendLabel: trendLabel,\n    suggestedPulseHz: Math.round(pulseHz * 100) / 100,\n    latencyMinutes: latencyMinutes\n};\n\n// Optional: published for an external status view, not used by this flow\nglobal.set('stadipuls_besokare', { fresh: true, passersBy: current.passersBy, smoothedPassersBy: msg.payload.smoothedPassersBy, trendLabel: trendLabel, pulseHz: msg.payload.suggestedPulseHz, latencyMinutes: latencyMinutes, registeredTime: current.registeredTime, updated: Date.now() });\n\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
-        "x": 1090,
-        "y": 120,
+        "x": 1320,
+        "y": 60,
         "wires": [
             [
-                "6c8cb3dfcd132ad2"
+                "5b880f30953a3d10"
             ]
         ]
     },
     {
-        "id": "6c8cb3dfcd132ad2",
+        "id": "5b880f30953a3d10",
         "type": "debug",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Resultat",
         "active": true,
         "tosidebar": true,
@@ -175,24 +170,24 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1320,
-        "y": 120,
+        "x": 1590,
+        "y": 60,
         "wires": []
     },
     {
-        "id": "429f8d3605a50a41",
+        "id": "ef2b1808ad87678f",
         "type": "comment",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "2. Parkering: pixlar som hoppar",
         "info": "Hämtar lediga platser från Dukaten var 120:e sekund. Vid ökning skickas en grön pixel, vid minskning en röd, till ljusmotorn.",
-        "x": 160,
-        "y": 210,
+        "x": 180,
+        "y": 160,
         "wires": []
     },
     {
-        "id": "e37d3bfc118cbc6c",
+        "id": "0f0e4d2df19292bf",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Skicka förfrågan var 120:e sekund",
         "props": [],
         "repeat": "120",
@@ -200,18 +195,18 @@
         "once": true,
         "onceDelay": "1",
         "topic": "",
-        "x": 170,
-        "y": 260,
+        "x": 190,
+        "y": 200,
         "wires": [
             [
-                "e727bc78837e7435"
+                "bca630b3019ea139"
             ]
         ]
     },
     {
-        "id": "e727bc78837e7435",
+        "id": "bca630b3019ea139",
         "type": "http request",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Hämta parkeringsdata (Dukaten API)",
         "method": "GET",
         "ret": "obj",
@@ -224,18 +219,18 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 440,
-        "y": 260,
+        "x": 520,
+        "y": 200,
         "wires": [
             [
-                "a19a2e002f73daa4"
+                "714567be8b2d9aaf"
             ]
         ]
     },
     {
-        "id": "a19a2e002f73daa4",
+        "id": "714567be8b2d9aaf",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Beräkna summor och beläggning",
         "func": "// Response is an array of PublicParkingResponse (see Dukaten API docs)\nif (msg.statusCode !== 200 || !Array.isArray(msg.payload)) {\n    node.warn(\"Oväntat svar från parkerings-API, status \" + msg.statusCode);\n    node.status({fill: \"red\", shape: \"ring\", text: \"Fel \" + msg.statusCode});\n    return null;\n}\n\nlet totalSpaces = 0;\nlet totalAvailable = 0;\nlet counted = 0;\n\nmsg.payload.forEach(p => {\n    const vs = p.vehicleSpaces;\n    // Only sites with live counting, street parking has no support\n    if (!vs || !(vs.total > 0) || vs.availabilityLevel === \"NoSupport\") return;\n    totalSpaces += vs.total;\n    totalAvailable += vs.available || 0;\n    counted++;\n});\n\n// Return nothing instead of zeros, so prevAvailable is not overwritten\nif (counted === 0) {\n    node.warn(\"Inga parkeringar med livedata i svaret (vehicleSpaces saknas)\");\n    node.status({fill: \"yellow\", shape: \"ring\", text: \"Saknar livedata\"});\n    return null;\n}\n\nlet occupancyPercent = 100 - ((totalAvailable / totalSpaces) * 100);\noccupancyPercent = Number(occupancyPercent.toFixed(1));\n\nmsg.payload = {\n    totalSpaces: totalSpaces,\n    totalAvailable: totalAvailable,\n    occupancyPercent: occupancyPercent,\n    sites: counted\n};\n\nnode.status({fill: \"green\", shape: \"dot\", text: counted + \" parkeringar, \" + totalAvailable + \" lediga\"});\nreturn msg;",
         "outputs": 1,
@@ -244,18 +239,18 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 720,
-        "y": 260,
+        "x": 830,
+        "y": 200,
         "wires": [
             [
-                "2bc75580bd32782a"
+                "fa7450d6b372942d"
             ]
         ]
     },
     {
-        "id": "2bc75580bd32782a",
+        "id": "fa7450d6b372942d",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Beräkna förändring (ökning/minskning)",
         "func": "let current = msg.payload.totalAvailable;\nlet prev = flow.get(\"prevAvailable\");\n\nif (prev === undefined) {\n    flow.set(\"prevAvailable\", current);\n    return null;\n}\n\nlet diff = current - prev;\nflow.set(\"prevAvailable\", current);\nmsg.diff = diff;\nreturn msg;",
         "outputs": 1,
@@ -264,19 +259,19 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1010,
-        "y": 260,
+        "x": 1150,
+        "y": 200,
         "wires": [
             [
-                "1bcf36baf0490698",
-                "ac72782f91f89000"
+                "f5b5d9c2f1080bfe",
+                "8069c50bb943ec37"
             ]
         ]
     },
     {
-        "id": "1bcf36baf0490698",
+        "id": "f5b5d9c2f1080bfe",
         "type": "debug",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Status",
         "active": true,
         "tosidebar": true,
@@ -286,44 +281,44 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1250,
-        "y": 220,
+        "x": 1390,
+        "y": 240,
         "wires": []
     },
     {
-        "id": "ac72782f91f89000",
+        "id": "8069c50bb943ec37",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Parkeringspuls (till ljusmotorn)",
-        "func": "// Skicka en grön pixel vid ökning och en röd vid minskning. Oförändrat ger ingen puls.\nif (!msg.diff) return null;\nmsg.topic = 'parking';\nmsg.payload = { diff: msg.diff, available: msg.payload.totalAvailable, sites: msg.payload.sites };\nreturn msg;",
+        "func": "// Green pixel on increase, red on decrease. No change gives no pulse.\nif (!msg.diff) return null;\nmsg.topic = 'parking';\nmsg.payload = { diff: msg.diff, available: msg.payload.totalAvailable, sites: msg.payload.sites };\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1250,
-        "y": 300,
+        "x": 1480,
+        "y": 200,
         "wires": [
             [
-                "ba634b414903ff45"
+                "a1f0c3d2e4b5a601"
             ]
         ]
     },
     {
-        "id": "fd358e40776dbdb6",
+        "id": "8e09b49db53a2818",
         "type": "comment",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "3. Tåg: stoppljus",
         "info": "Trafikverkets SSE-ström. Vid ankomst till vald station blinkar alla armaturer rött.\n\nDu behöver egen API-nyckel: registrera dig på data.trafikverket.se och godkänn licensvillkoren. Nyckeln läggs inte i flödet. Lägg den som miljövariabeln trafikverket_authkey, antingen i Node-REDs inställningar under Environment eller som miljövariabel när du startar Node-RED. Stationen anges på samma sätt i trafikverket_station som Trafikverkets platssignatur (till exempel Cst för Stockholm C eller G för Göteborg C). Starta om Node-RED efter att du lagt in dem. Saknas någon visar tågnoden felet \"API-nyckel saknas\".",
-        "x": 160,
-        "y": 380,
+        "x": 130,
+        "y": 300,
         "wires": []
     },
     {
-        "id": "07ea538cd1243e77",
+        "id": "4794f0532554952e",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Starta SSE vid deploy (auto)",
         "props": [
             {
@@ -337,37 +332,37 @@
         "once": true,
         "onceDelay": 2,
         "x": 170,
-        "y": 430,
+        "y": 340,
         "wires": [
             [
-                "6d341186631de975"
+                "6d02efc24df688de"
             ]
         ]
     },
     {
-        "id": "6d341186631de975",
+        "id": "6d02efc24df688de",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Bygg XML-fråga (namespace 2.0)",
-        "func": "const authKey = env.get('trafikverket_authkey') || global.get('authenticationkey');\nconst station  = env.get('trafikverket_station')  || global.get('locationSignature');\n\nif (!authKey) {\n    node.error('SAKNAR API-NYCKEL: Sätt miljövariabel trafikverket_authkey');\n    node.status({ fill: 'red', shape: 'ring', text: 'API-nyckel saknas' });\n    return null;\n}\n\nif (!station) {\n    node.error('SAKNAR STATION: Sätt miljövariabel trafikverket_station');\n    node.status({ fill: 'red', shape: 'ring', text: 'Station saknas' });\n    return null;\n}\n\nglobal.set('tv_sse_state', 'fetching_url');\nglobal.set('tv_error_count', 0);\nglobal.set('tv_station', station);\n\nconst today = new Date().toISOString().split('T')[0];\n\nconst xmlQuery =\n`<REQUEST>\n  <LOGIN authenticationkey=\"${authKey}\" />\n  <QUERY objecttype=\"TrainAnnouncement\"\n         namespace=\"rail.trafficinfo\"\n         schemaversion=\"2.0\"\n         sseurl=\"true\">\n    <FILTER>\n      <AND>\n        <EQ name=\"ActivityType\" value=\"Ankomst\" />\n        <EQ name=\"LocationSignature\" value=\"${station}\" />\n        <EQ name=\"Advertised\" value=\"true\" />\n        <GT name=\"AdvertisedTimeAtLocation\" value=\"${today}T00:00:00\" />\n        <LT name=\"AdvertisedTimeAtLocation\" value=\"${today}T23:59:59\" />\n      </AND>\n    </FILTER>\n    <INCLUDE>AdvertisedTrainIdent</INCLUDE>\n    <INCLUDE>ActivityType</INCLUDE>\n    <INCLUDE>LocationSignature</INCLUDE>\n    <INCLUDE>AdvertisedTimeAtLocation</INCLUDE>\n    <INCLUDE>EstimatedTimeAtLocation</INCLUDE>\n    <INCLUDE>EstimatedTimeIsPreliminary</INCLUDE>\n    <INCLUDE>TimeAtLocation</INCLUDE>\n    <INCLUDE>TrackAtLocation</INCLUDE>\n    <INCLUDE>Canceled</INCLUDE>\n    <INCLUDE>FromLocation</INCLUDE>\n    <INCLUDE>ToLocation</INCLUDE>\n    <INCLUDE>ProductInformation</INCLUDE>\n    <INCLUDE>TechnicalTrainIdent</INCLUDE>\n    <INCLUDE>InformationOwner</INCLUDE>\n  </QUERY>\n</REQUEST>`;\n\nmsg.payload = xmlQuery;\nmsg.headers = { 'Content-Type': 'text/xml; charset=utf-8' };\nmsg.method  = 'POST';\nmsg.url     = 'https://api.trafikinfo.trafikverket.se/v2/data.json';\n\nnode.status({ fill: 'blue', shape: 'ring', text: `Hämtar SSE-URL (${station})...` });\nreturn msg;",
+        "func": "const authKey = env.get('trafikverket_authkey');\nconst station  = env.get('trafikverket_station');\n\nif (!authKey) {\n    node.error('SAKNAR API-NYCKEL: Sätt miljövariabel trafikverket_authkey');\n    node.status({ fill: 'red', shape: 'ring', text: 'API-nyckel saknas' });\n    return null;\n}\n\nif (!station) {\n    node.error('SAKNAR STATION: Sätt miljövariabel trafikverket_station');\n    node.status({ fill: 'red', shape: 'ring', text: 'Station saknas' });\n    return null;\n}\n\nglobal.set('tv_error_count', 0);\nglobal.set('tv_station', station);\n\n// Local Swedish date, not UTC (at 00:01 local time UTC is still the previous day)\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });\n\nconst xmlQuery =\n`<REQUEST>\n  <LOGIN authenticationkey=\"${authKey}\" />\n  <QUERY objecttype=\"TrainAnnouncement\"\n         namespace=\"rail.trafficinfo\"\n         schemaversion=\"2.0\"\n         sseurl=\"true\">\n    <FILTER>\n      <AND>\n        <EQ name=\"ActivityType\" value=\"Ankomst\" />\n        <EQ name=\"LocationSignature\" value=\"${station}\" />\n        <EQ name=\"Advertised\" value=\"true\" />\n        <GT name=\"AdvertisedTimeAtLocation\" value=\"${today}T00:00:00\" />\n        <LT name=\"AdvertisedTimeAtLocation\" value=\"${today}T23:59:59\" />\n      </AND>\n    </FILTER>\n    <INCLUDE>AdvertisedTrainIdent</INCLUDE>\n    <INCLUDE>ActivityType</INCLUDE>\n    <INCLUDE>LocationSignature</INCLUDE>\n    <INCLUDE>AdvertisedTimeAtLocation</INCLUDE>\n    <INCLUDE>EstimatedTimeAtLocation</INCLUDE>\n    <INCLUDE>EstimatedTimeIsPreliminary</INCLUDE>\n    <INCLUDE>TimeAtLocation</INCLUDE>\n    <INCLUDE>TrackAtLocation</INCLUDE>\n    <INCLUDE>Canceled</INCLUDE>\n    <INCLUDE>FromLocation</INCLUDE>\n    <INCLUDE>ToLocation</INCLUDE>\n    <INCLUDE>ProductInformation</INCLUDE>\n    <INCLUDE>TechnicalTrainIdent</INCLUDE>\n    <INCLUDE>InformationOwner</INCLUDE>\n  </QUERY>\n</REQUEST>`;\n\nmsg.payload = xmlQuery;\nmsg.headers = { 'Content-Type': 'text/xml; charset=utf-8' };\nmsg.method  = 'POST';\nmsg.url     = 'https://api.trafikinfo.trafikverket.se/v2/data.json';\n\nnode.status({ fill: 'blue', shape: 'ring', text: `Hämtar SSE-URL (${station})...` });\nreturn msg;",
         "outputs": 1,
         "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 400,
-        "y": 430,
+        "x": 460,
+        "y": 340,
         "wires": [
             [
-                "a23a77fa9b426b3a"
+                "c878984e1be3c9e0"
             ]
         ]
     },
     {
-        "id": "a23a77fa9b426b3a",
+        "id": "c878984e1be3c9e0",
         "type": "http request",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "POST Trafikverket API",
         "method": "use",
         "ret": "obj",
@@ -380,40 +375,40 @@
         "authType": "",
         "senderr": false,
         "headers": [],
-        "x": 620,
-        "y": 430,
+        "x": 720,
+        "y": 340,
         "wires": [
             [
-                "bd4e2e90b1d47a33"
+                "c70b2053c68481e3"
             ]
         ]
     },
     {
-        "id": "bd4e2e90b1d47a33",
+        "id": "c70b2053c68481e3",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Extrahera SSE-URL",
-        "func": "if (msg.statusCode !== 200) {\n    node.error(`HTTP-fel ${msg.statusCode}: ${JSON.stringify(msg.payload)}`);\n    node.status({ fill: 'red', shape: 'ring', text: `HTTP ${msg.statusCode}, nytt försök om 30 s` });\n    return [null, { payload: 'retry' }];\n}\n\ntry {\n    const result = msg.payload?.RESPONSE?.RESULT?.[0];\n    if (!result) throw new Error('Tomt RESULT i svar');\n\n    const sseUrl = result?.INFO?.SSEURL;\n    if (!sseUrl) throw new Error('Ingen SSEURL i svaret');\n\n    global.set('tv_sse_url', sseUrl);\n    global.set('tv_last_event_id', null);\n    global.set('tv_sse_state', 'connecting');\n\n    const initialTrains = result?.TrainAnnouncement || [];\n    const station = global.get('tv_station') || '?';\n    node.log(`SSE-URL OK. ${initialTrains.length} tåg i snapshot för idag (${station}).`);\n    node.status({ fill: 'blue', shape: 'dot', text: `SSE-URL OK, ${initialTrains.length} tåg idag` });\n\n    return [{ payload: { url: sseUrl } }, null];\n\n} catch (err) {\n    node.error('Parsfel: ' + err.message);\n    node.status({ fill: 'red', shape: 'ring', text: 'Parsfel, nytt försök om 30 s' });\n    return [null, { payload: 'retry' }];\n}",
+        "func": "if (msg.statusCode !== 200) {\n    node.error(`HTTP-fel ${msg.statusCode}: ${JSON.stringify(msg.payload)}`);\n    node.status({ fill: 'red', shape: 'ring', text: `HTTP ${msg.statusCode}, nytt försök om 30 s` });\n    return [null, { payload: 'retry' }];\n}\n\ntry {\n    const result = msg.payload?.RESPONSE?.RESULT?.[0];\n    if (!result) throw new Error('Tomt RESULT i svar');\n\n    const sseUrl = result?.INFO?.SSEURL;\n    if (!sseUrl) throw new Error('Ingen SSEURL i svaret');\n\n    global.set('tv_sse_url', sseUrl);\n\n    const initialTrains = result?.TrainAnnouncement || [];\n    const station = global.get('tv_station') || '?';\n    node.log(`SSE-URL OK. ${initialTrains.length} tåg i snapshot för idag (${station}).`);\n    node.status({ fill: 'blue', shape: 'dot', text: `SSE-URL OK, ${initialTrains.length} tåg idag` });\n\n    return [{ payload: { url: sseUrl } }, null];\n\n} catch (err) {\n    node.error('Parsfel: ' + err.message);\n    node.status({ fill: 'red', shape: 'ring', text: 'Parsfel, nytt försök om 30 s' });\n    return [null, { payload: 'retry' }];\n}",
         "outputs": 2,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 830,
-        "y": 430,
+        "x": 940,
+        "y": 340,
         "wires": [
             [
-                "2f29083279debc54"
+                "6ef679c889364697"
             ],
             [
-                "0ede766c4502b2d0"
+                "2cb0549067f65d51"
             ]
         ]
     },
     {
-        "id": "0ede766c4502b2d0",
+        "id": "2cb0549067f65d51",
         "type": "delay",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Vänta 30 s (nytt försök)",
         "pauseType": "delay",
         "timeout": "30",
@@ -427,39 +422,39 @@
         "drop": false,
         "allowrate": false,
         "outputs": 1,
-        "x": 830,
-        "y": 490,
+        "x": 960,
+        "y": 380,
         "wires": [
             [
-                "6d341186631de975"
+                "6d02efc24df688de"
             ]
         ]
     },
     {
-        "id": "2f29083279debc54",
+        "id": "6ef679c889364697",
         "type": "EventSource",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "SSE: Trafikverket",
         "url": "",
         "initDict": "",
-        "x": 1050,
-        "y": 430,
+        "x": 1150,
+        "y": 340,
         "wires": [
             [
-                "1d35e02aca2e8099"
+                "ac5b4a187e05c64f"
             ],
             [
-                "081d5cfcaf2a50f6"
+                "e96c8469d93870d3"
             ],
             [
-                "af2820dd28035591"
+                "670844abb99fd70d"
             ]
         ]
     },
     {
-        "id": "1d35e02aca2e8099",
+        "id": "ac5b4a187e05c64f",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Tolka SSE JSON",
         "func": "const rawData = msg.payload?.data;\nif (!rawData) return null;\n\ntry {\n    const parsed = JSON.parse(rawData);\n    const trains = parsed?.RESPONSE?.RESULT?.[0]?.TrainAnnouncement || [];\n    if (trains.length === 0) return null;\n    return trains.map(train => ({ payload: train, topic: 'train_sse_event' }));\n} catch (e) {\n    node.warn('SSE JSON-parsfel: ' + e.message);\n    return null;\n}",
         "outputs": 1,
@@ -467,54 +462,54 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1250,
-        "y": 430,
+        "x": 1350,
+        "y": 340,
         "wires": [
             [
-                "4af3d0a10d7a7d10"
+                "69c07f7e80a5ef6c"
             ]
         ]
     },
     {
-        "id": "081d5cfcaf2a50f6",
+        "id": "e96c8469d93870d3",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "SSE ansluten (onopen)",
-        "func": "global.set('tv_sse_state', 'connected');\nglobal.set('tv_error_count', 0);\nconst station = global.get('tv_station') || '?';\nnode.status({ fill: 'green', shape: 'dot', text: `SSE ansluten (${station})` });\nnode.log('SSE onopen - anslutning etablerad');\nreturn null;",
+        "func": "global.set('tv_error_count', 0);\nconst station = global.get('tv_station') || '?';\nnode.status({ fill: 'green', shape: 'dot', text: `SSE ansluten (${station})` });\nnode.log('SSE onopen - anslutning etablerad');\nreturn null;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1250,
-        "y": 490,
+        "x": 1370,
+        "y": 380,
         "wires": [
             []
         ]
     },
     {
-        "id": "af2820dd28035591",
+        "id": "670844abb99fd70d",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "SSE-fel, felhantering (onerror)",
-        "func": "const errorCount = (global.get('tv_error_count') || 0) + 1;\nglobal.set('tv_error_count', errorCount);\n\nconst readyState = msg.payload?.readyState;\nconst statusCode = msg.payload?.status;\n\nnode.warn(`SSE-fel #${errorCount} | readyState=${readyState} | HTTP=${statusCode || 'n/a'}`);\n\nif (readyState === 2) {\n    node.status({ fill: 'red', shape: 'ring', text: 'SSE bruten (state=2), ny URL om 15 s' });\n    global.set('tv_sse_state', 'dead');\n    global.set('tv_error_count', 0);\n    return { payload: 'state2', topic: 'restart' };\n}\n\nif (errorCount > 5) {\n    node.status({ fill: 'yellow', shape: 'ring', text: `${errorCount} fel, ny URL om 15 s` });\n    global.set('tv_error_count', 0);\n    global.set('tv_sse_state', 'reconnecting');\n    return { payload: 'threshold', topic: 'restart' };\n}\n\nnode.status({ fill: 'yellow', shape: 'ring', text: `SSE-fel #${errorCount}, återansluter...` });\nglobal.set('tv_sse_state', 'reconnecting');\nreturn null;",
+        "func": "const errorCount = (global.get('tv_error_count') || 0) + 1;\nglobal.set('tv_error_count', errorCount);\n\nconst readyState = msg.payload?.readyState;\nconst statusCode = msg.payload?.status;\n\nnode.warn(`SSE-fel #${errorCount} | readyState=${readyState} | HTTP=${statusCode || 'n/a'}`);\n\nif (readyState === 2) {\n    node.status({ fill: 'red', shape: 'ring', text: 'SSE bruten (state=2), ny URL om 15 s' });\n    global.set('tv_error_count', 0);\n    return { payload: 'state2', topic: 'restart' };\n}\n\nif (errorCount > 5) {\n    node.status({ fill: 'yellow', shape: 'ring', text: `${errorCount} fel, ny URL om 15 s` });\n    global.set('tv_error_count', 0);\n    return { payload: 'threshold', topic: 'restart' };\n}\n\nnode.status({ fill: 'yellow', shape: 'ring', text: `SSE-fel #${errorCount}, återansluter...` });\nreturn null;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1050,
-        "y": 550,
+        "x": 1410,
+        "y": 420,
         "wires": [
             [
-                "0beb864726883585"
+                "8f3f7143eb8bd45a"
             ]
         ]
     },
     {
-        "id": "0beb864726883585",
+        "id": "8f3f7143eb8bd45a",
         "type": "delay",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Vänta 15 s",
         "pauseType": "delay",
         "timeout": "15",
@@ -528,18 +523,18 @@
         "drop": false,
         "allowrate": false,
         "outputs": 1,
-        "x": 1250,
-        "y": 550,
+        "x": 1640,
+        "y": 420,
         "wires": [
             [
-                "220cfbeab76fad51"
+                "901f1797d60e20ab"
             ]
         ]
     },
     {
-        "id": "220cfbeab76fad51",
+        "id": "901f1797d60e20ab",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Stäng SSE + hämta ny URL",
         "func": "node.log('Stänger SSE och hämtar ny URL från Trafikverket');\nreturn [\n    { payload: 'close' },\n    { payload: 'reconnect' }\n];",
         "outputs": 2,
@@ -547,41 +542,41 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1450,
-        "y": 550,
+        "x": 1840,
+        "y": 420,
         "wires": [
             [
-                "2f29083279debc54"
+                "6ef679c889364697"
             ],
             [
-                "6d341186631de975"
+                "6d02efc24df688de"
             ]
         ]
     },
     {
-        "id": "4af3d0a10d7a7d10",
+        "id": "69c07f7e80a5ef6c",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Dedup + filter",
-        "func": "const train = msg.payload;\n\nif (!train || train.ActivityType !== 'Ankomst') return null;\n\nif (train.Canceled === true) {\n    node.log(`Tåg ${train.AdvertisedTrainIdent} är inställt - ignoreras`);\n    return null;\n}\n\n// Trigga endast när tåget faktiskt ankommit (TimeAtLocation satt av Trafikverket)\n// Utan detta triggar förseningsnotiser också, vilket är felaktigt\nif (!train.TimeAtLocation) {\n    node.log(`Tåg ${train.AdvertisedTrainIdent} har inte ankommit (TimeAtLocation saknas) - ignoreras`);\n    return null;\n}\n\nconst dateStr   = new Date().toISOString().split('T')[0];\nconst dedupeKey = `${train.AdvertisedTrainIdent}_${train.AdvertisedTimeAtLocation}_${dateStr}`;\n\nconst seenTrains = global.get('tv_seen_trains') || {};\nif (seenTrains[dedupeKey]) {\n    node.log(`Tåg ${train.AdvertisedTrainIdent} redan triggat (dedup) - ignoreras`);\n    return null;\n}\n\nseenTrains[dedupeKey] = { triggeredAt: Date.now(), trainId: train.AdvertisedTrainIdent };\nglobal.set('tv_seen_trains', seenTrains);\n\nconst delayed = train.EstimatedTimeAtLocation &&\n    train.EstimatedTimeAtLocation !== train.AdvertisedTimeAtLocation;\n\nmsg.payload = {\n    tag:         train.AdvertisedTrainIdent,\n    spar:        train.TrackAtLocation           || 'okänt',\n    planerad:    train.AdvertisedTimeAtLocation,\n    beraknad:    train.EstimatedTimeAtLocation    || null,\n    faktisk:     train.TimeAtLocation,\n    forsenat:    delayed,\n    fran:        train.FromLocation?.[0]?.LocationName || 'okänt',\n    till:        train.ToLocation?.[0]?.LocationName   || 'okänt',\n    station:     train.LocationSignature,\n    tidsstampel: new Date().toISOString()\n};\nmsg.topic = 'train_arrival';\n\nnode.status({\n    fill: 'green', shape: 'dot',\n    text: `Tåg ${train.AdvertisedTrainIdent} spår ${train.TrackAtLocation || '?'}${delayed ? ' (försenat)' : ''}`\n});\n\nreturn msg;",
+        "func": "const train = msg.payload;\n\nif (!train || train.ActivityType !== 'Ankomst') return null;\n\nif (train.Canceled === true) {\n    node.log(`Tåg ${train.AdvertisedTrainIdent} är inställt - ignoreras`);\n    return null;\n}\n\n// Only trigger when the train has actually arrived (TimeAtLocation set by Trafikverket)\n// Without this, delay updates would trigger as well\nif (!train.TimeAtLocation) {\n    node.log(`Tåg ${train.AdvertisedTrainIdent} har inte ankommit (TimeAtLocation saknas) - ignoreras`);\n    return null;\n}\n\nconst dateStr   = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });\nconst dedupeKey = `${train.AdvertisedTrainIdent}_${train.AdvertisedTimeAtLocation}_${dateStr}`;\n\nconst seenTrains = global.get('tv_seen_trains') || {};\nif (seenTrains[dedupeKey]) {\n    node.log(`Tåg ${train.AdvertisedTrainIdent} redan triggat (dedup) - ignoreras`);\n    return null;\n}\n\nseenTrains[dedupeKey] = { triggeredAt: Date.now(), trainId: train.AdvertisedTrainIdent };\nglobal.set('tv_seen_trains', seenTrains);\n\nconst delayed = train.EstimatedTimeAtLocation &&\n    train.EstimatedTimeAtLocation !== train.AdvertisedTimeAtLocation;\n\nmsg.payload = {\n    tag:         train.AdvertisedTrainIdent,\n    spar:        train.TrackAtLocation           || 'okänt',\n    planerad:    train.AdvertisedTimeAtLocation,\n    beraknad:    train.EstimatedTimeAtLocation    || null,\n    faktisk:     train.TimeAtLocation,\n    forsenat:    delayed,\n    fran:        train.FromLocation?.[0]?.LocationName || 'okänt',\n    till:        train.ToLocation?.[0]?.LocationName   || 'okänt',\n    station:     train.LocationSignature,\n    tidsstampel: new Date().toISOString()\n};\nmsg.topic = 'train_arrival';\n\nnode.status({\n    fill: 'green', shape: 'dot',\n    text: `Tåg ${train.AdvertisedTrainIdent} spår ${train.TrackAtLocation || '?'}${delayed ? ' (försenat)' : ''}`\n});\n\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1450,
-        "y": 430,
+        "x": 1540,
+        "y": 340,
         "wires": [
             [
-                "bc29dd15ee7b7261",
-                "6a6c3dea7843422a"
+                "6ff7734ca6a09e8e",
+                "1b0fdf3e9c139498"
             ]
         ]
     },
     {
-        "id": "bc29dd15ee7b7261",
+        "id": "6ff7734ca6a09e8e",
         "type": "debug",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Tåg ankommer",
         "active": true,
         "tosidebar": true,
@@ -591,14 +586,14 @@
         "targetType": "msg",
         "statusVal": "payload.tag",
         "statusType": "msg",
-        "x": 1670,
-        "y": 390,
+        "x": 1720,
+        "y": 380,
         "wires": []
     },
     {
-        "id": "b43529ecaef1fd01",
+        "id": "f61399e8b38c96e7",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Midnatt - rensa cache + ny SSE",
         "props": [
             {
@@ -610,138 +605,141 @@
         "repeat": "",
         "crontab": "1 0 * * *",
         "once": false,
-        "x": 1050,
-        "y": 610,
+        "x": 1400,
+        "y": 460,
         "wires": [
             [
-                "5eff0772913277c6"
+                "4bfed6212703b68b"
             ]
         ]
     },
     {
-        "id": "5eff0772913277c6",
+        "id": "4bfed6212703b68b",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Rensa dedup-cache",
-        "func": "global.set('tv_seen_trains', {});\nglobal.set('tv_last_event_id', null);\nglobal.set('tv_error_count', 0);\nnode.log('Midnatt: dedup-cache rensad, hämtar ny SSE-URL för ny dag');\nnode.status({ fill: 'blue', shape: 'dot', text: 'Midnatt - cache rensad' });\nreturn { payload: 'midnight' };",
+        "func": "global.set('tv_seen_trains', {});\nglobal.set('tv_error_count', 0);\nnode.log('Midnatt: dedup-cache rensad, hämtar ny SSE-URL för ny dag');\nnode.status({ fill: 'blue', shape: 'dot', text: 'Midnatt - cache rensad' });\nreturn { payload: 'midnight' };",
         "outputs": 1,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1250,
-        "y": 610,
+        "x": 1650,
+        "y": 460,
         "wires": [
             [
-                "220cfbeab76fad51"
+                "901f1797d60e20ab"
             ]
         ]
     },
     {
-        "id": "6a6c3dea7843422a",
+        "id": "1b0fdf3e9c139498",
         "type": "function",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Tåg ankommet (till ljusmotorn)",
-        "func": "// Starta stoppljuset i ljusmotorn\nmsg.topic = 'train_arrival';\nreturn msg;",
+        "func": "// Start the stop light in the light engine\nmsg.topic = 'train_arrival';\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1670,
-        "y": 450,
+        "x": 1780,
+        "y": 340,
         "wires": [
             [
-                "ba634b414903ff45"
+                "a1f0c3d2e4b5a602"
             ]
         ]
     },
     {
-        "id": "3058179ff45cc055",
+        "id": "41460a15f6e9d666",
         "type": "comment",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Ljusmotor: tre lager i en bild",
-        "info": "Lager 1: lila våg (hastighet från besöksantalet eller manuell). Lager 2: parkeringspixlar. Lager 3: stoppljus vid tåg, som går före allt. Hela DMX-bilden skickas 30 gånger per sekund till OLA.\n\nInställningar ändras genom att skicka msg.topic (namnet) och msg.payload (värdet) till noden. Namn: olaHost, olaPort, olaPath, universe, nFixtures, master, testMode, manualHz, speedFactor, glide, waveWidth, purpleInt, waveFloor, pixSpeed, pixTail, pixSharp, pixInt, pixSuppress, trainSeconds, trainPeriod, trainFade, trainFadeIn, trainFadeOut. OLA-adress, port, universum och tider ställs in i flikens miljövariabler (OLA_HOST, OLA_PORT, OLA_UNIVERSE, START_HOUR, END_HOUR).",
-        "x": 1000,
-        "y": 690,
+        "info": "Lager 1: lila våg (hastighet från besöksantalet eller manuell). Lager 2: parkeringspixlar. Lager 3: stoppljus vid tåg, som går före allt. Hela DMX-bilden skickas som sACN 30 gånger per sekund.\n\nInställningar ändras genom att skicka msg.topic (namnet) och msg.payload (värdet) till noden. Namn: nFixtures, master, testMode, manualHz, speedFactor, glide, waveWidth, purpleInt, waveFloor, pixSpeed, pixTail, pixSharp, pixInt, pixSuppress, trainSeconds, trainPeriod, trainFade, trainFadeIn, trainFadeOut. sACN-mottagare, universum och tider ställs in i flikens miljövariabler (SACN_HOST, SACN_UNIVERSE, START_HOUR, END_HOUR).\n\nOLA: öppna http://<pi>:9090, välj universum 4 och lägg till en ingång från E1.31-pluginen. USB-enheten ska ligga kvar som utgång. Kommer ingen data fram, sätt SACN_HOST till Pi:ns egen IP-adress i stället för 127.0.0.1.",
+        "x": 590,
+        "y": 520,
         "wires": []
     },
     {
-        "id": "ba634b414903ff45",
+        "id": "a1f0c3d2e4b5a601",
+        "type": "link out",
+        "z": "ccb1457cb5a16089",
+        "name": "Parkering till ljusmotorn",
+        "mode": "link",
+        "links": [
+            "a1f0c3d2e4b5a603"
+        ],
+        "wires": [],
+        "x": 1665,
+        "y": 200
+    },
+    {
+        "id": "a1f0c3d2e4b5a602",
+        "type": "link out",
+        "z": "ccb1457cb5a16089",
+        "name": "Tåg till ljusmotorn",
+        "mode": "link",
+        "links": [
+            "a1f0c3d2e4b5a603"
+        ],
+        "wires": [],
+        "x": 1955,
+        "y": 340
+    },
+    {
+        "id": "a1f0c3d2e4b5a603",
+        "type": "link in",
+        "z": "ccb1457cb5a16089",
+        "name": "Händelser till ljusmotorn",
+        "links": [
+            "a1f0c3d2e4b5a601",
+            "a1f0c3d2e4b5a602"
+        ],
+        "wires": [
+            [
+                "1c67f79728b09a6f"
+            ]
+        ],
+        "x": 430,
+        "y": 540
+    },
+    {
+        "id": "1c67f79728b09a6f",
         "type": "function",
-        "z": "4fa153d83e148784",
-        "name": "Ljusmotor (våg + parkering + stoppljus)",
-        "func": "// Tar emot händelser och inställningar till ljusmotorn\nconst cfg = context.get('cfg');\n\n// Händelser loggas så att simulatorn kan visa dem. De räknas bara när ljuset är igång,\n// så att inget köas upp under natten.\nfunction logEvent(typ, text, ignored) {\n    const list = global.get('stadipuls_handelser') || [];\n    list.unshift({ t: Date.now(), typ: typ, text: text + (ignored ? ' (utanför tid, ingen effekt)' : ''), ignored: !!ignored });\n    if (list.length > 30) list.length = 30;\n    global.set('stadipuls_handelser', list);\n}\nconst running = context.get('wasActive') === true;\n\nif (msg.topic === 'parking') {\n    const p = msg.payload || {};\n    const diff = p.diff;\n    if (!diff) return null;\n    const antal = Math.abs(diff) > 1 ? ' (' + Math.abs(diff) + ' platser)' : '';\n    const lediga = (p.available !== undefined) ? ', ' + p.available + ' lediga' : '';\n    logEvent('parkering', (diff > 0 ? 'Plats blev ledig' : 'Plats blev upptagen') + antal + lediga, !running);\n    if (!running) return null;\n    const pixels = context.get('pixels') || [];\n    if (pixels.length < 8) {\n        pixels.push({ pos: -0.5, color: diff > 0 ? 'green' : 'red' });\n    }\n    context.set('pixels', pixels);\n    return null;\n}\n\nif (msg.topic === 'train_arrival') {\n    const p = msg.payload || {};\n    const spar = (p.spar && p.spar !== 'okänt') ? ', spår ' + p.spar : '';\n    logEvent('tåg', 'Tåg ' + (p.tag || '') + ' ankom' + spar + (p.forsenat ? ' (försenat)' : ''), !running);\n    if (!running) return null;\n    const now = Date.now();\n    // Fortsätt från nuvarande nivå om ett tåg redan håller på att tonas in eller ut\n    context.set('trainStart', now - cfg.trainFadeIn * 1000 * (context.get('mix') || 0));\n    context.set('trainUntil', now + cfg.trainSeconds * 1000);\n    return null;\n}\n\n// Alla andra topics är inställningar: topic = namn, payload = värde\nif (!(msg.topic in cfg)) {\n    node.warn('Okänd inställning: ' + msg.topic);\n    return null;\n}\n\nconst old = cfg[msg.topic];\nconst ok = (msg.topic === 'manualHz')\n    ? (msg.payload === null || typeof msg.payload === 'number')\n    : (typeof msg.payload === typeof old);\nif (!ok) {\n    node.warn('Fel typ för ' + msg.topic + ': ' + JSON.stringify(msg.payload));\n    return null;\n}\n\ncfg[msg.topic] = msg.payload;\ncontext.set('cfg', cfg);\nreturn null;",
-        "outputs": 1,
+        "z": "ccb1457cb5a16089",
+        "name": "Ljusmotor (sACN)",
+        "func": "// Receives events and settings for the light engine\nconst cfg = context.get('cfg');\n\n// Events are logged to a global for an optional external status view.\n// They only take effect while the light is running, so nothing queues up overnight.\nfunction logEvent(typ, text, ignored) {\n    const list = global.get('stadipuls_handelser') || [];\n    list.unshift({ t: Date.now(), typ: typ, text: text + (ignored ? ' (utanför tid, ingen effekt)' : ''), ignored: !!ignored });\n    if (list.length > 30) list.length = 30;\n    global.set('stadipuls_handelser', list);\n}\nconst running = context.get('wasActive') === true;\n\nif (msg.topic === 'parking') {\n    const p = msg.payload || {};\n    const diff = p.diff;\n    if (!diff) return null;\n    const antal = Math.abs(diff) > 1 ? ' (' + Math.abs(diff) + ' platser)' : '';\n    const lediga = (p.available !== undefined) ? ', ' + p.available + ' lediga' : '';\n    logEvent('parkering', (diff > 0 ? 'Plats blev ledig' : 'Plats blev upptagen') + antal + lediga, !running);\n    if (!running) return null;\n    const pixels = context.get('pixels') || [];\n    if (pixels.length < 8) {\n        pixels.push({ pos: -0.5, color: diff > 0 ? 'green' : 'red' });\n    }\n    context.set('pixels', pixels);\n    return null;\n}\n\nif (msg.topic === 'train_arrival') {\n    const p = msg.payload || {};\n    const spar = (p.spar && p.spar !== 'okänt') ? ', spår ' + p.spar : '';\n    logEvent('tåg', 'Tåg ' + (p.tag || '') + ' ankom' + spar + (p.forsenat ? ' (försenat)' : ''), !running);\n    if (!running) return null;\n    const now = Date.now();\n    // Continue from the current level if a train is already fading in or out\n    context.set('trainStart', now - cfg.trainFadeIn * 1000 * (context.get('mix') || 0));\n    context.set('trainUntil', now + cfg.trainSeconds * 1000);\n    return null;\n}\n\n// All other topics are settings: topic = name, payload = value\nif (!(msg.topic in cfg)) {\n    node.warn('Okänd inställning: ' + msg.topic);\n    return null;\n}\n\nconst old = cfg[msg.topic];\nconst ok = (msg.topic === 'manualHz')\n    ? (msg.payload === null || typeof msg.payload === 'number')\n    : (typeof msg.payload === typeof old);\nif (!ok) {\n    node.warn('Fel typ för ' + msg.topic + ': ' + JSON.stringify(msg.payload));\n    return null;\n}\n\ncfg[msg.topic] = msg.payload;\ncontext.set('cfg', cfg);\nreturn null;",
+        "outputs": 0,
         "timeout": 0,
         "noerr": 0,
-        "initialize": "// Ljusmotor för Stad i puls. Bygger hela DMX-bilden för tio Astera Nyx i tre lager:\n// 1. Bas: lila våg. Hastigheten följer besöksantalet (flow currentPulseHz) eller sätts manuellt.\n// 2. Parkeringspixlar: en grön (fler lediga) eller röd (färre lediga) pixel som vandrar genom raden.\n// 3. Stoppljus: rött blinkande på alla armaturer när ett tåg ankommer. Går före allt annat.\n\nconst FPS = 30;\n\n// Läser flödesvariabler (flikens egenskaper > Miljövariabler), med standardvärden om de saknas\nconst envNum = (k, d) => {\n    const v = Number(env.get(k));\n    return (env.get(k) !== undefined && env.get(k) !== '' && !isNaN(v)) ? v : d;\n};\nconst START_HOUR = envNum('START_HOUR', 16);   // ljuset körs från och med denna timme\nconst END_HOUR = envNum('END_HOUR', 22);       // och till (men inte med) denna timme\n\nconst defaults = {\n    // OLA och armaturer (fem kanaler per Nyx: dimmer, R, G, B, W)\n    olaHost: env.get('OLA_HOST') || 'localhost',\n    olaPort: envNum('OLA_PORT', 9090),\n    olaPath: '/set_dmx',\n    universe: envNum('OLA_UNIVERSE', 4),\n    nFixtures: 10,\n    master: 1.0,\n    testMode: false,        // true = kör oavsett klockslag\n\n    // Våg\n    manualHz: null,         // null = besöksstyrd, annars fast hastighet i Hz\n    speedFactor: 0.5,       // skalar den besöksstyrda hastigheten (0,1-1,0 Hz blir 0,05-0,5 Hz)\n    glide: 60,              // sekunder för mjuk övergång till ny hastighet\n    waveWidth: 0.8,         // hur stor del av en period som ryms över raden\n    purpleInt: 0.9,\n    waveFloor: 65,          // lägsta ljusnivå i procent\n\n    // Parkeringspixel\n    pixSpeed: 3,            // armaturer per sekund\n    pixTail: 0.2,\n    pixSharp: 15,\n    pixInt: 1.0,\n    pixSuppress: 1.0,       // hur mycket av det lila som släcks under pixeln\n\n    // Stoppljus\n    trainSeconds: 30,\n    trainPeriod: 0.8,       // sekunder per cykel (75 blink per minut, nedre gränsen i TSFS 2014:30)\n    trainFade: 0.15,        // mjuk in- och uttoning av varje blink\n    trainFadeIn: 0.3,       // sekunder för att gå från lila till stoppljus\n    trainFadeOut: 3         // sekunder för att gå tillbaka från stoppljus till lila\n};\n\ncontext.set('cfg', Object.assign({}, defaults, context.get('cfg') || {}));\ncontext.set('pixels', []);\ncontext.set('trainUntil', 0);\ncontext.set('trainStart', 0);\ncontext.set('mix', 0);\ncontext.set('phase', 0);\ncontext.set('hz', 0.1);\ncontext.set('wasActive', null);\ncontext.set('lastT', Date.now());\n\nconst PIX_COLORS = { green: [0, 255, 0], red: [255, 0, 0] };\nconst sv = n => String(Math.round(n * 100) / 100).replace('.', ',');\nlet tick = 0;\nlet pubN = 0;\n\n// Publicerar status så att simulatorn kan visa vad flödet gör just nu\nfunction publish(o) {\n    o.t = Date.now();\n    global.set('stadipuls_motor', o);\n}\n\nfunction frame(dmx, cfg) {\n    return {\n        url: `http://${cfg.olaHost}:${cfg.olaPort}${cfg.olaPath}`,\n        method: 'POST',\n        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },\n        payload: `u=${cfg.universe}&d=${dmx.join(',')}`\n    };\n}\n\n// Skarp front framför pixeln, exponentiell svans bakom\nfunction pixWeight(pos, i, cfg) {\n    const d = pos - i;\n    if (d < 0) {\n        const v = Math.max(0, 1 + d * cfg.pixSharp);\n        return v * v;\n    }\n    return Math.exp(-d / Math.max(0.01, cfg.pixTail));\n}\n\n// Mjuk trapets: tänd första halvan av cykeln, släckt andra halvan\nfunction trapezoid(ph, fadeFrac) {\n    const f = Math.min(0.25, Math.max(0.001, fadeFrac));\n    if (ph < f) return ph / f;\n    if (ph < 0.5 - f) return 1;\n    if (ph < 0.5) return (0.5 - ph) / f;\n    return 0;\n}\n\nconst intervalId = setInterval(() => {\n    const cfg = context.get('cfg');\n    const N = cfg.nFixtures;\n    const nowMs = Date.now();\n    const dt = Math.min((nowMs - context.get('lastT')) / 1000, 0.1);\n    context.set('lastT', nowMs);\n\n    const hour = new Date(nowMs).getHours();\n    const active = cfg.testMode || (hour >= START_HOUR && hour < END_HOUR);\n\n    // Utanför tiden: skicka en enda svart bild när fönstret stänger\n    if (!active) {\n        if (context.get('wasActive') !== false) {\n            context.set('pixels', []);\n            context.set('trainUntil', 0);\n            context.set('mix', 0);\n            context.set('wasActive', false);\n            node.send(frame(new Array(N * 5).fill(0), cfg));\n            node.status({ fill: 'grey', shape: 'ring', text: 'Utanför tid (' + START_HOUR + '-' + END_HOUR + ')' });\n        }\n        if (++pubN % FPS === 0) {\n            publish({ active: false, window: [START_HOUR, END_HOUR], hz: context.get('hz'), manual: false, pixels: [], trainLive: false, trainRemaining: 0, mix: 0 });\n        }\n        return;\n    }\n    context.set('wasActive', true);\n\n    // Lager 1: våghastighet glider mjukt mot målet\n    const manual = cfg.manualHz !== null && cfg.manualHz !== undefined;\n    const target = manual ? cfg.manualHz : (flow.get('currentPulseHz') || 0.1) * cfg.speedFactor;\n    const tau = manual ? 2 : Math.max(0.1, cfg.glide);\n    let hz = context.get('hz');\n    hz += (target - hz) * (1 - Math.exp(-dt / tau));\n    context.set('hz', hz);\n\n    let ph = context.get('phase') + hz * 2 * Math.PI * dt;\n    if (ph > 2 * Math.PI) ph -= 2 * Math.PI;\n    context.set('phase', ph);\n\n    // Lager 2: flytta pixlarna och ta bort de som passerat sista armaturen\n    let pixels = context.get('pixels') || [];\n    pixels.forEach(p => { p.pos += dt * cfg.pixSpeed; });\n    pixels = pixels.filter(p => p.pos - (N - 1) < 5 * cfg.pixTail);\n    context.set('pixels', pixels);\n\n    // Hur mycket stoppljus som blandas in (0 = bara lila, 1 = bara stoppljus)\n    const trainUntil = context.get('trainUntil');\n    let mix = 0;\n    if (nowMs < trainUntil) {\n        mix = Math.min(1, (nowMs - context.get('trainStart')) / Math.max(1, cfg.trainFadeIn * 1000));\n    } else if (nowMs < trainUntil + cfg.trainFadeOut * 1000) {\n        mix = 1 - (nowMs - trainUntil) / Math.max(1, cfg.trainFadeOut * 1000);\n    }\n    mix = Math.max(0, Math.min(1, mix));\n    context.set('mix', mix);\n    const trainOn = mix > 0;\n    const trainLive = nowMs < trainUntil;\n    const t = nowMs / 1000;\n    const clamp = v => Math.max(0, Math.min(255, Math.round(v * cfg.master)));\n\n    // Stoppljusets två faser (varannan armatur)\n    let levelA = 0, levelB = 0;\n    if (trainOn) {\n        const T = cfg.trainPeriod;\n        const phase = (t % T) / T;\n        levelA = trapezoid(phase, cfg.trainFade / T);\n        levelB = trapezoid((phase + 0.5) % 1, cfg.trainFade / T);\n    }\n\n    const dmx = new Array(N * 5).fill(0);\n    for (let i = 0; i < N; i++) {\n        // Bas: lila våg med parkeringspixlar ovanpå\n        const wave = (Math.sin(ph - (i / N) * 2 * Math.PI * cfg.waveWidth) + 1) / 2;\n        const floor = cfg.waveFloor / 100;\n        const amp = floor + wave * (1 - floor);\n        let dim = amp * 255;\n        let r = amp * cfg.purpleInt * 185;\n        let g = amp * cfg.purpleInt * 5;\n        let b = amp * cfg.purpleInt * 255;\n        let w = 0;\n\n        pixels.forEach(p => {\n            const bw = pixWeight(p.pos, i, cfg);\n            if (bw > 0.002) {\n                const col = PIX_COLORS[p.color];\n                const power = Math.min(1, bw * 3) * cfg.pixInt;\n                const sup = Math.min(1, bw * cfg.pixSuppress);\n                r = r * (1 - sup) + col[0] * power;\n                g = g * (1 - sup) + col[1] * power;\n                b = b * (1 - sup) + col[2] * power;\n                dim = 255;\n            }\n        });\n\n        // Stoppljus går före allt och blandas in mjukt\n        if (trainOn) {\n            const level = (i % 2 === 0) ? levelA : levelB;\n            dim = dim * (1 - mix) + 255 * mix;\n            r = r * (1 - mix) + level * 255 * mix;\n            g = g * (1 - mix);\n            b = b * (1 - mix);\n            w = w * (1 - mix);\n        }\n\n        const base = i * 5;\n        dmx[base]     = clamp(dim);\n        dmx[base + 1] = clamp(r);\n        dmx[base + 2] = clamp(g);\n        dmx[base + 3] = clamp(b);\n        dmx[base + 4] = clamp(w);\n    }\n\n    node.send(frame(dmx, cfg));\n\n    if (++pubN % 6 === 0) {\n        publish({\n            active: true,\n            window: [START_HOUR, END_HOUR],\n            testMode: cfg.testMode,\n            hz: hz,\n            targetHz: target,\n            manual: manual,\n            range: [0.1 * cfg.speedFactor, 1.0 * cfg.speedFactor],\n            pixels: pixels.map(p => p.color),\n            trainLive: trainLive,\n            trainRemaining: Math.max(0, (trainUntil - nowMs) / 1000),\n            mix: mix\n        });\n    }\n\n    // Statusrad en gång per sekund\n    if (++tick % FPS === 0) {\n        const text = 'Våg ' + sv(hz) + ' Hz (' + (manual ? 'manuell' : 'besöksstyrd') + ') | pixlar ' + pixels.length + (trainLive ? ' | TÅG' : (trainOn ? ' | övergång' : ''));\n        node.status({ fill: trainLive ? 'red' : 'green', shape: 'dot', text: text });\n    }\n}, 1000 / FPS);\n\ncontext.set('intervalId', intervalId);",
-        "finalize": "const intervalId = context.get('intervalId');\nif (intervalId) {\n    clearInterval(intervalId);\n}",
-        "libs": [],
-        "x": 1000,
-        "y": 760,
-        "wires": [
-            [
-                "42af4e06571b5284"
-            ]
-        ]
-    },
-    {
-        "id": "42af4e06571b5284",
-        "type": "http request",
-        "z": "4fa153d83e148784",
-        "name": "Skicka till OLA (adress sätts av ljusmotorn)",
-        "method": "use",
-        "ret": "txt",
-        "paytoqs": "ignore",
-        "url": "",
-        "tls": "",
-        "persist": true,
-        "proxy": "",
-        "insecureHTTPParser": false,
-        "authType": "",
-        "senderr": false,
-        "headers": [],
-        "x": 1330,
-        "y": 760,
-        "wires": [
-            [
-                "21e5d8aab4284c16"
-            ]
-        ]
-    },
-    {
-        "id": "21e5d8aab4284c16",
-        "type": "debug",
-        "z": "4fa153d83e148784",
-        "name": "OLA svar (av)",
-        "active": false,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": true,
-        "complete": "statusCode",
-        "targetType": "msg",
-        "statusVal": "statusCode",
-        "statusType": "auto",
-        "x": 1550,
-        "y": 760,
+        "initialize": "// Light engine for Stad i puls. Builds the full DMX frame for ten Astera Nyx in three layers:\n// 1. Base: purple wave. Speed follows visitor count (flow currentPulseHz) or is set manually.\n// 2. Parking pixels: a green (more free) or red (fewer free) pixel travelling along the row.\n// 3. Stop light: red flashing on all fixtures when a train arrives. Overrides everything else.\n\nconst FPS = 30;\n\n// Reads tab environment variables (tab properties > Environment variables), with defaults\nconst envNum = (k, d) => {\n    const v = Number(env.get(k));\n    return (env.get(k) !== undefined && env.get(k) !== '' && !isNaN(v)) ? v : d;\n};\nconst START_HOUR = envNum('START_HOUR', 16);   // light runs from this hour\nconst END_HOUR = envNum('END_HOUR', 22);       // until (not including) this hour\n\n// sACN output. Destination and universe are read once at deploy.\nconst SACN_HOST = env.get('SACN_HOST') || '127.0.0.1';\nconst SACN_UNIVERSE = envNum('SACN_UNIVERSE', 4);\n\nconst sender = new sacn.Sender({\n    universe: SACN_UNIVERSE,\n    useUnicastDestination: SACN_HOST,\n    minRefreshRate: 1,      // keep re-sending the last frame so the receiver does not time out\n    defaultPacketOptions: { sourceName: 'Stad i puls', priority: 100, useRawDmxValues: true }\n});\ncontext.set('sender', sender);\n\nconst defaults = {\n    // Fixtures (five channels per Nyx: dimmer, R, G, B, W, starting at address 1)\n    nFixtures: 10,\n    master: 1.0,\n    testMode: false,        // true = run regardless of time of day\n\n    // Wave\n    manualHz: null,         // null = visitor driven, otherwise fixed rate in Hz\n    speedFactor: 0.5,       // scales the visitor driven rate (0.1-1.0 Hz becomes 0.05-0.5 Hz)\n    glide: 60,              // seconds for a smooth transition to a new rate\n    waveWidth: 0.8,         // how much of one period spans the row\n    purpleInt: 0.9,\n    waveFloor: 65,          // minimum light level in percent\n\n    // Parking pixel\n    pixSpeed: 3,            // fixtures per second\n    pixTail: 0.2,\n    pixSharp: 15,\n    pixInt: 1.0,\n    pixSuppress: 1.0,       // how much of the purple is suppressed under the pixel\n\n    // Stop light\n    trainSeconds: 30,\n    trainPeriod: 0.8,       // seconds per cycle (75 flashes per minute, lower limit in TSFS 2014:30)\n    trainFade: 0.15,        // soft fade in and out of each flash\n    trainFadeIn: 0.3,       // seconds to go from purple to stop light\n    trainFadeOut: 3         // seconds to go back from stop light to purple\n};\n\ncontext.set('cfg', Object.assign({}, defaults, context.get('cfg') || {}));\ncontext.set('pixels', []);\ncontext.set('trainUntil', 0);\ncontext.set('trainStart', 0);\ncontext.set('mix', 0);\ncontext.set('phase', 0);\ncontext.set('hz', 0.1);\ncontext.set('wasActive', null);\ncontext.set('lastT', Date.now());\n\nconst PIX_COLORS = { green: [0, 255, 0], red: [255, 0, 0] };\nconst sv = n => String(Math.round(n * 100) / 100).replace('.', ',');\nlet tick = 0;\nlet pubN = 0;\n\n// Publishes status to a global for an optional external status view\nfunction publish(o) {\n    o.t = Date.now();\n    global.set('stadipuls_motor', o);\n}\n\n// Send one DMX frame as sACN. Errors are reported once until sending works again.\nlet sendError = false;\nfunction sendFrame(dmx) {\n    const payload = {};\n    dmx.forEach((v, i) => { payload[i + 1] = v; });\n    sender.send({ payload: payload }).then(() => {\n        sendError = false;\n    }).catch(err => {\n        if (!sendError) {\n            sendError = true;\n            node.warn('sACN-fel: ' + err.message);\n            node.status({ fill: 'red', shape: 'ring', text: 'sACN-fel: ' + err.message });\n        }\n    });\n}\n\n// Sharp front ahead of the pixel, exponential tail behind\nfunction pixWeight(pos, i, cfg) {\n    const d = pos - i;\n    if (d < 0) {\n        const v = Math.max(0, 1 + d * cfg.pixSharp);\n        return v * v;\n    }\n    return Math.exp(-d / Math.max(0.01, cfg.pixTail));\n}\n\n// Soft trapezoid: on for the first half of the cycle, off for the second\nfunction trapezoid(ph, fadeFrac) {\n    const f = Math.min(0.25, Math.max(0.001, fadeFrac));\n    if (ph < f) return ph / f;\n    if (ph < 0.5 - f) return 1;\n    if (ph < 0.5) return (0.5 - ph) / f;\n    return 0;\n}\n\nconst intervalId = setInterval(() => {\n    const cfg = context.get('cfg');\n    const N = cfg.nFixtures;\n    const nowMs = Date.now();\n    const dt = Math.min((nowMs - context.get('lastT')) / 1000, 0.1);\n    context.set('lastT', nowMs);\n\n    const hour = new Date(nowMs).getHours();\n    const active = cfg.testMode || (hour >= START_HOUR && hour < END_HOUR);\n\n    // Outside the time window: send a single black frame when it closes\n    if (!active) {\n        if (context.get('wasActive') !== false) {\n            context.set('pixels', []);\n            context.set('trainUntil', 0);\n            context.set('mix', 0);\n            context.set('wasActive', false);\n            sendFrame(new Array(N * 5).fill(0));\n            node.status({ fill: 'grey', shape: 'ring', text: 'Utanför tid (' + START_HOUR + '-' + END_HOUR + ')' });\n        }\n        if (++pubN % FPS === 0) {\n            publish({ active: false, window: [START_HOUR, END_HOUR], hz: context.get('hz'), manual: false, pixels: [], trainLive: false, trainRemaining: 0, mix: 0 });\n        }\n        return;\n    }\n    context.set('wasActive', true);\n\n    // Layer 1: wave rate glides smoothly towards the target\n    const manual = cfg.manualHz !== null && cfg.manualHz !== undefined;\n    const target = manual ? cfg.manualHz : (flow.get('currentPulseHz') || 0.1) * cfg.speedFactor;\n    const tau = manual ? 2 : Math.max(0.1, cfg.glide);\n    let hz = context.get('hz');\n    hz += (target - hz) * (1 - Math.exp(-dt / tau));\n    context.set('hz', hz);\n\n    let ph = context.get('phase') + hz * 2 * Math.PI * dt;\n    if (ph > 2 * Math.PI) ph -= 2 * Math.PI;\n    context.set('phase', ph);\n\n    // Layer 2: move pixels and drop those past the last fixture\n    let pixels = context.get('pixels') || [];\n    pixels.forEach(p => { p.pos += dt * cfg.pixSpeed; });\n    pixels = pixels.filter(p => p.pos - (N - 1) < 5 * cfg.pixTail);\n    context.set('pixels', pixels);\n\n    // How much stop light is mixed in (0 = only purple, 1 = only stop light)\n    const trainUntil = context.get('trainUntil');\n    let mix = 0;\n    if (nowMs < trainUntil) {\n        mix = Math.min(1, (nowMs - context.get('trainStart')) / Math.max(1, cfg.trainFadeIn * 1000));\n    } else if (nowMs < trainUntil + cfg.trainFadeOut * 1000) {\n        mix = 1 - (nowMs - trainUntil) / Math.max(1, cfg.trainFadeOut * 1000);\n    }\n    mix = Math.max(0, Math.min(1, mix));\n    context.set('mix', mix);\n    const trainOn = mix > 0;\n    const trainLive = nowMs < trainUntil;\n    const t = nowMs / 1000;\n    const clamp = v => Math.max(0, Math.min(255, Math.round(v * cfg.master)));\n\n    // The stop light's two phases (alternating fixtures)\n    let levelA = 0, levelB = 0;\n    if (trainOn) {\n        const T = cfg.trainPeriod;\n        const phase = (t % T) / T;\n        levelA = trapezoid(phase, cfg.trainFade / T);\n        levelB = trapezoid((phase + 0.5) % 1, cfg.trainFade / T);\n    }\n\n    const dmx = new Array(N * 5).fill(0);\n    for (let i = 0; i < N; i++) {\n        // Base: purple wave with parking pixels on top\n        const wave = (Math.sin(ph - (i / N) * 2 * Math.PI * cfg.waveWidth) + 1) / 2;\n        const floor = cfg.waveFloor / 100;\n        const amp = floor + wave * (1 - floor);\n        let dim = amp * 255;\n        let r = amp * cfg.purpleInt * 185;\n        let g = amp * cfg.purpleInt * 5;\n        let b = amp * cfg.purpleInt * 255;\n        let w = 0;\n\n        pixels.forEach(p => {\n            const bw = pixWeight(p.pos, i, cfg);\n            if (bw > 0.002) {\n                const col = PIX_COLORS[p.color];\n                const power = Math.min(1, bw * 3) * cfg.pixInt;\n                const sup = Math.min(1, bw * cfg.pixSuppress);\n                r = r * (1 - sup) + col[0] * power;\n                g = g * (1 - sup) + col[1] * power;\n                b = b * (1 - sup) + col[2] * power;\n                dim = 255;\n            }\n        });\n\n        // Stop light overrides everything and is mixed in smoothly\n        if (trainOn) {\n            const level = (i % 2 === 0) ? levelA : levelB;\n            dim = dim * (1 - mix) + 255 * mix;\n            r = r * (1 - mix) + level * 255 * mix;\n            g = g * (1 - mix);\n            b = b * (1 - mix);\n            w = w * (1 - mix);\n        }\n\n        const base = i * 5;\n        dmx[base]     = clamp(dim);\n        dmx[base + 1] = clamp(r);\n        dmx[base + 2] = clamp(g);\n        dmx[base + 3] = clamp(b);\n        dmx[base + 4] = clamp(w);\n    }\n\n    sendFrame(dmx);\n\n    if (++pubN % 6 === 0) {\n        publish({\n            active: true,\n            window: [START_HOUR, END_HOUR],\n            testMode: cfg.testMode,\n            hz: hz,\n            targetHz: target,\n            manual: manual,\n            range: [0.1 * cfg.speedFactor, 1.0 * cfg.speedFactor],\n            pixels: pixels.map(p => p.color),\n            trainLive: trainLive,\n            trainRemaining: Math.max(0, (trainUntil - nowMs) / 1000),\n            mix: mix\n        });\n    }\n\n    // Status text once per second\n    if (++tick % FPS === 0) {\n        const text = 'Våg ' + sv(hz) + ' Hz (' + (manual ? 'manuell' : 'besöksstyrd') + ') | pixlar ' + pixels.length + (trainLive ? ' | TÅG' : (trainOn ? ' | övergång' : ''));\n        if (!sendError) node.status({ fill: trainLive ? 'red' : 'green', shape: 'dot', text: text });\n    }\n}, 1000 / FPS);\n\ncontext.set('intervalId', intervalId);",
+        "finalize": "const intervalId = context.get('intervalId');\nif (intervalId) {\n    clearInterval(intervalId);\n}\nconst sender = context.get('sender');\nif (sender) {\n    sender.close();\n}",
+        "libs": [
+            {
+                "var": "sacn",
+                "module": "sacn"
+            }
+        ],
+        "x": 630,
+        "y": 560,
         "wires": []
     },
     {
-        "id": "8e61c5f07bb02e6e",
+        "id": "8e5c68fe284dd794",
         "type": "comment",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Manuell styrning",
         "info": "Våghastighet: välj besöksstyrd eller en fast hastighet. Testknapparna skickar en puls eller ett tåg utan att vänta på riktig data. Testläge kör ljuset även utanför klockan 16 till 22.",
-        "x": 200,
-        "y": 640,
+        "x": 130,
+        "y": 520,
         "wires": []
     },
     {
-        "id": "e733f3fe4b361087",
+        "id": "17c994dc81bfc396",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Våghastighet: besöksstyrd (auto)",
         "props": [
             {
@@ -759,18 +757,18 @@
         "topic": "manualHz",
         "payload": "null",
         "payloadType": "json",
-        "x": 260,
-        "y": 690,
+        "x": 240,
+        "y": 560,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "2208452082b7ba0f",
+        "id": "52344c8b297275ec",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Våghastighet: manuell 0,2 Hz",
         "props": [
             {
@@ -788,18 +786,18 @@
         "topic": "manualHz",
         "payload": "0.2",
         "payloadType": "num",
-        "x": 260,
-        "y": 730,
+        "x": 250,
+        "y": 600,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "115cdea9cfecdee0",
+        "id": "fb25d7fc9eda2791",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Våghastighet: manuell 0,5 Hz",
         "props": [
             {
@@ -817,18 +815,18 @@
         "topic": "manualHz",
         "payload": "0.5",
         "payloadType": "num",
-        "x": 260,
-        "y": 770,
+        "x": 250,
+        "y": 640,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "59f14de5292d25e7",
+        "id": "857e4f22fec694fc",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Skala besöksstyrd hastighet: 0,5",
         "props": [
             {
@@ -846,18 +844,18 @@
         "topic": "speedFactor",
         "payload": "0.5",
         "payloadType": "num",
-        "x": 260,
-        "y": 810,
+        "x": 240,
+        "y": 680,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "55344f7ac5cb5205",
+        "id": "7966c36d1504c3a3",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Master 100 procent",
         "props": [
             {
@@ -875,18 +873,18 @@
         "topic": "master",
         "payload": "1.0",
         "payloadType": "num",
-        "x": 260,
-        "y": 850,
+        "x": 290,
+        "y": 720,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "487e1e862de887b1",
+        "id": "4a3c98a33061775a",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Blackout (master 0)",
         "props": [
             {
@@ -904,18 +902,18 @@
         "topic": "master",
         "payload": "0.0",
         "payloadType": "num",
-        "x": 260,
-        "y": 890,
+        "x": 280,
+        "y": 760,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "db8545b7c5d0bab7",
+        "id": "59d255c484d52dfb",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Testläge på (kör oavsett klockslag)",
         "props": [
             {
@@ -933,18 +931,18 @@
         "topic": "testMode",
         "payload": "true",
         "payloadType": "bool",
-        "x": 260,
-        "y": 930,
+        "x": 230,
+        "y": 800,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "902aee9210397b8c",
+        "id": "58cdf32b359e3e87",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Testläge av",
         "props": [
             {
@@ -962,18 +960,18 @@
         "topic": "testMode",
         "payload": "false",
         "payloadType": "bool",
-        "x": 260,
-        "y": 970,
+        "x": 310,
+        "y": 840,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "64c8ffb3574c247c",
+        "id": "d5ba3882bacc3c97",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Stoppljus: period 0,8 s (75 blink/min)",
         "props": [
             {
@@ -991,18 +989,18 @@
         "topic": "trainPeriod",
         "payload": "0.8",
         "payloadType": "num",
-        "x": 260,
-        "y": 1010,
+        "x": 220,
+        "y": 880,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "53dfad94e8274761",
+        "id": "417ca26b4ba2a0c9",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Stoppljus: period 0,75 s (80 blink/min)",
         "props": [
             {
@@ -1020,18 +1018,18 @@
         "topic": "trainPeriod",
         "payload": "0.75",
         "payloadType": "num",
-        "x": 260,
-        "y": 1050,
+        "x": 210,
+        "y": 920,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "fa58493feee984b6",
+        "id": "ac717949207dce30",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Stoppljus: återgång 3 s",
         "props": [
             {
@@ -1049,18 +1047,18 @@
         "topic": "trainFadeOut",
         "payload": "3",
         "payloadType": "num",
-        "x": 260,
-        "y": 1090,
+        "x": 270,
+        "y": 960,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "871654d7426a9ea3",
+        "id": "4763d735ca740def",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Testa grön pixel",
         "props": [
             {
@@ -1078,18 +1076,18 @@
         "topic": "parking",
         "payload": "{\"diff\":1}",
         "payloadType": "json",
-        "x": 260,
-        "y": 1130,
+        "x": 290,
+        "y": 1000,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "4f36acdb96bf2c9a",
+        "id": "155b77f5b2fe5d42",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Testa röd pixel",
         "props": [
             {
@@ -1107,18 +1105,18 @@
         "topic": "parking",
         "payload": "{\"diff\":-1}",
         "payloadType": "json",
-        "x": 260,
-        "y": 1170,
+        "x": 300,
+        "y": 1040,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "a019c48be8bf7e20",
+        "id": "e157b8afea442bbd",
         "type": "inject",
-        "z": "4fa153d83e148784",
+        "z": "ccb1457cb5a16089",
         "name": "Testa tåg (30 s)",
         "props": [
             {
@@ -1136,70 +1134,20 @@
         "topic": "train_arrival",
         "payload": "{\"tag\":\"TEST\"}",
         "payloadType": "json",
-        "x": 260,
-        "y": 1210,
+        "x": 290,
+        "y": 1080,
         "wires": [
             [
-                "ba634b414903ff45"
+                "1c67f79728b09a6f"
             ]
         ]
     },
     {
-        "id": "f19e21e981e8931d",
-        "type": "inject",
-        "z": "4fa153d83e148784",
-        "name": "Universum 1",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "universe",
-        "payload": "1",
-        "payloadType": "num",
-        "x": 260,
-        "y": 1250,
-        "wires": [
-            [
-                "ba634b414903ff45"
-            ]
-        ]
-    },
-    {
-        "id": "094d116e5dea1de9",
-        "type": "inject",
-        "z": "4fa153d83e148784",
-        "name": "Universum 4",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "universe",
-        "payload": "4",
-        "payloadType": "num",
-        "x": 260,
-        "y": 1290,
-        "wires": [
-            [
-                "ba634b414903ff45"
-            ]
-        ]
+        "id": "31088002bfa32b60",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@parasaurolophus/node-red-eventsource": "3.0.0"
+        }
     }
 ]
