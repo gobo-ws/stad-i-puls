@@ -76,6 +76,6 @@ Trafikverket är stabilt och väldokumenterat, men det tar en stund att komma in
 
 ## Licens
 
-MIT, se [LICENSE](LICENSE).
+Koden är MIT-licensierad, se [LICENSE](LICENSE). Fotot och texten i projektrapporten får delas med angivande av källa ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.sv)).
 
 Johan Nilsson, [gobo.ws](https://gobo.ws)
