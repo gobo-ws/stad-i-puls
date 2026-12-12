@@ -8,6 +8,8 @@ Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio
 
 Projektet har fått stöd från [Bertil och Britt Svenssons Stiftelse för Belysningsteknik](https://www.belysningsstiftelsen.se/).
 
+Projektrapporten med bakgrund, metoder och slutsatser finns som [PDF](rapport/Stad_i_puls_projektrapport.pdf).
+
 Här ligger flödena som byggts under projektet. Ta gärna ett och byt ut effekterna mot egna.
 
 ## Vad som finns här
