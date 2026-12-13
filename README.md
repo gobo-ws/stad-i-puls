@@ -6,6 +6,10 @@ Stad i puls är ett ljusverk som visar vad som händer i Linköping just nu. Tio
 
 *Inomhusdemo av verket med de tio armaturerna och den lila vågen.*
 
+[![Stad i puls, inomhusdemo på Vimeo](bilder/stad_i_puls_demo.jpg)](https://vimeo.com/1254974256)
+
+*Film från inomhusdemon på Vimeo, 23 sekunder.*
+
 Projektet har fått stöd från [Bertil och Britt Svenssons Stiftelse för Belysningsteknik](https://www.belysningsstiftelsen.se/).
 
 Projektrapporten med bakgrund, metoder och slutsatser finns som [PDF](rapport/stad_i_puls_projektrapport.pdf).
