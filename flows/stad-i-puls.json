@@ -35,6 +35,11 @@
                 "name": "END_HOUR",
                 "value": "22",
                 "type": "num"
+            },
+            {
+                "name": "DEMO_BRIGHTNESS",
+                "value": "20",
+                "type": "num"
             }
         ]
     },
@@ -764,7 +769,7 @@
         "type": "comment",
         "z": "ccb1457cb5a16089",
         "name": "Manuell styrning",
-        "info": "Våghastighet: välj besöksstyrd eller en fast hastighet. Testknapparna skickar en puls eller ett tåg utan att vänta på riktig data. Testläge kör ljuset även utanför klockan 16 till 22. Demosekvensen kör lila våg, röd pixel, grön pixel och tåg i rad på ungefär 26 sekunder, för att filma. Den sätter ljusstyrkan till cirka 20 procent och återställer alla inställningar när den är klar.",
+        "info": "Våghastighet: välj besöksstyrd eller en fast hastighet. Testknapparna skickar en puls eller ett tåg utan att vänta på riktig data. Testläge kör ljuset även utanför klockan 16 till 22. Demosekvensen kör lila våg, röd pixel, grön pixel och tåg i rad på ungefär 26 sekunder, för att filma. Ljusstyrkan under demon sätts i procent med miljövariabeln DEMO_BRIGHTNESS på fliken (standard 20) och återställer alla inställningar när den är klar.",
         "x": 130,
         "y": 520,
         "wires": []
@@ -1205,7 +1210,7 @@
         "type": "function",
         "z": "ccb1457cb5a16089",
         "name": "Demosekvens (ca 26 s)",
-        "func": "// Short demo sequence for filming: purple wave, red pixel, green pixel, train stop light.\n// All times are in seconds. The engine settings are restored at the end.\nconst WAVE_HZ = 0.5;     // purple wave rate during the demo\nconst MASTER = 0.45;     // master and dimmer are both scaled, so 0.45 gives about 20 percent light\nconst T_PURPLE = 6;      // only the purple wave\nconst T_PIXEL = 4;       // per pixel (a pixel needs about 3.5 s to cross the row)\nconst T_TRAIN = 8;       // stop light (30 s in real operation)\nconst T_FADEOUT = 3;     // same as the engine's trainFadeOut\n\nif (context.get('running')) {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'Demo pågår redan' });\n    return null;\n}\ncontext.set('running', true);\n\nconst timers = [];\nconst at = (s, text, fn) => timers.push(setTimeout(() => {\n    node.status({ fill: 'blue', shape: 'dot', text: text });\n    fn();\n}, s * 1000));\nconst set = (topic, payload) => node.send({ topic: topic, payload: payload });\n\nlet t = 0;\nat(t, 'Demo: lila våg', () => {\n    set('testMode', true);\n    set('master', MASTER);\n    set('manualHz', WAVE_HZ);\n    set('trainSeconds', T_TRAIN);\n});\nt += T_PURPLE;\nat(t, 'Demo: röd pixel', () => set('parking', { diff: -1 }));\nt += T_PIXEL;\nat(t, 'Demo: grön pixel', () => set('parking', { diff: 1 }));\nt += T_PIXEL;\nat(t, 'Demo: tåg', () => set('train_arrival', { tag: 'DEMO' }));\nt += T_TRAIN + T_FADEOUT + 1;\nat(t, 'Demo klar', () => {\n    set('trainSeconds', 30);\n    set('manualHz', null);\n    set('master', 1.0);\n    set('testMode', false);\n    context.set('running', false);\n    node.status({ fill: 'green', shape: 'ring', text: 'Demo klar' });\n});\ncontext.set('timers', timers);\nreturn null;",
+        "func": "// Short demo sequence for filming: purple wave, red pixel, green pixel, train stop light.\n// All times are in seconds. The engine settings are restored at the end.\nconst WAVE_HZ = 0.5;     // purple wave rate during the demo\n// Light level of the demo in percent, set in the tab's environment variables (DEMO_BRIGHTNESS).\n// The engine scales both dimmer and colour with master, so master is the square root of the share.\nconst pct = Number(env.get('DEMO_BRIGHTNESS'));\nconst BRIGHTNESS = (env.get('DEMO_BRIGHTNESS') !== undefined && env.get('DEMO_BRIGHTNESS') !== '' && !isNaN(pct)) ? Math.max(1, Math.min(100, pct)) : 20;\nconst MASTER = Math.sqrt(BRIGHTNESS / 100);\nconst T_PURPLE = 6;      // only the purple wave\nconst T_PIXEL = 4;       // per pixel (a pixel needs about 3.5 s to cross the row)\nconst T_TRAIN = 8;       // stop light (30 s in real operation)\nconst T_FADEOUT = 3;     // same as the engine's trainFadeOut\n\nif (context.get('running')) {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'Demo pågår redan' });\n    return null;\n}\ncontext.set('running', true);\n\nconst timers = [];\nconst at = (s, text, fn) => timers.push(setTimeout(() => {\n    node.status({ fill: 'blue', shape: 'dot', text: text });\n    fn();\n}, s * 1000));\nconst set = (topic, payload) => node.send({ topic: topic, payload: payload });\n\nlet t = 0;\nat(t, 'Demo: lila våg', () => {\n    set('testMode', true);\n    set('master', MASTER);\n    set('manualHz', WAVE_HZ);\n    set('trainSeconds', T_TRAIN);\n});\nt += T_PURPLE;\nat(t, 'Demo: röd pixel', () => set('parking', { diff: -1 }));\nt += T_PIXEL;\nat(t, 'Demo: grön pixel', () => set('parking', { diff: 1 }));\nt += T_PIXEL;\nat(t, 'Demo: tåg', () => set('train_arrival', { tag: 'DEMO' }));\nt += T_TRAIN + T_FADEOUT + 1;\nat(t, 'Demo klar', () => {\n    set('trainSeconds', 30);\n    set('manualHz', null);\n    set('master', 1.0);\n    set('testMode', false);\n    context.set('running', false);\n    node.status({ fill: 'green', shape: 'ring', text: 'Demo klar' });\n});\ncontext.set('timers', timers);\nreturn null;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
